@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLoginUser, useListDemoAccounts, getListDemoAccountsQueryKey, getGetCurrentUserQueryKey } from "@workspace/api-client-react";
-import { ArrowRight, ShieldCheck, Radio } from "lucide-react";
+import { ArrowRight, ShieldCheck, Radio, MessageSquareText, Newspaper, Shield, BarChart3 } from "lucide-react";
 import { Mark } from "@/components/shell";
 import { Btn, Field, Skel, Pill } from "@/components/kit";
 import { errMsg, initials } from "@/lib/fmt";
@@ -26,18 +26,52 @@ export default function Login() {
 
   return (
     <div className="grid min-h-[100dvh] bg-[#f8fafc] lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden bg-[#1e293b] p-12 text-slate-100 lg:flex lg:flex-col">
+      <aside className="relative hidden overflow-hidden bg-[#1e293b] p-10 text-slate-100 lg:flex lg:flex-col">
         <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "36px 36px" }} />
         <div className="pointer-events-none absolute -right-24 top-1/3 h-96 w-96 rounded-full border border-blue-400/20" />
         <div className="pointer-events-none absolute -right-8 top-[42%] h-64 w-64 rounded-full border border-blue-400/30" />
         <div className="pointer-events-none absolute right-16 top-[52%] h-24 w-24 rounded-full bg-blue-600/30 blur-2xl" />
-        <div className="relative flex items-center gap-2"><Mark className="h-8 w-8" /><span className="text-lg font-extrabold">EveryStone</span></div>
-        <div className="relative mt-auto max-w-md">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-blue-200 ring-1 ring-white/10"><Radio className="h-3.5 w-3.5" />Autonomous Systems · Xense + Now!</div>
+
+        <div className="relative flex items-center gap-2.5"><Mark className="h-8 w-8" /><span className="text-lg font-extrabold">EveryStone</span></div>
+
+        <div className="relative mt-10 max-w-md">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-blue-200 ring-1 ring-white/10"><Radio className="h-3.5 w-3.5" />Autonomous Systems · Xense + Now!</div>
           <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight">One sentence after the call.<br /><span className="text-blue-400">Everything else, filed.</span></h1>
-          <p className="mt-4 text-slate-400">Dated notes, follow-ups that surface on time, verified customer and competitor news with sources, and email drafts you send yourself.</p>
+          <p className="mt-4 text-sm leading-relaxed text-slate-300">Dated notes, follow-ups that surface on time, verified customer and competitor news with sources, and email drafts you send yourself.</p>
+
+          <div className="mt-8 space-y-3 border-t border-white/10 pt-6">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/20"><MessageSquareText className="h-4 w-4" /></div>
+              <div>
+                <div className="text-sm font-bold text-white">One-sentence quick notes</div>
+                <div className="text-xs text-slate-400">Dates and files customer calls automatically with follow-up reminders.</div>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/20"><Newspaper className="h-4 w-4" /></div>
+              <div>
+                <div className="text-sm font-bold text-white">Verified news &amp; shared battlecards</div>
+                <div className="text-xs text-slate-400">Every customer and competitor fact carries a source link and check date.</div>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/20"><Shield className="h-4 w-4" /></div>
+              <div>
+                <div className="text-sm font-bold text-white">NDA &amp; approval guardrails</div>
+                <div className="text-xs text-slate-400">Confidential datasheets and draft agreements stay blocked until cleared.</div>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/20"><BarChart3 className="h-4 w-4" /></div>
+              <div>
+                <div className="text-sm font-bold text-white">Admin monthly roll-up</div>
+                <div className="text-xs text-slate-400">Honest monthly sales, Commit totals, and rep activity without guessed probabilities.</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="relative mt-10 text-xs text-slate-500">Internal use only · everystone.com</div>
+
+        <div className="relative mt-auto pt-8 text-xs text-slate-500">Internal use only · everystone.com</div>
       </aside>
 
       <main className="flex items-center justify-center p-5 sm:p-10">
