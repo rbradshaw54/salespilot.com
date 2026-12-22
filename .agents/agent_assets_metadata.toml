@@ -14,3 +14,17 @@ mtime_ms = 1797977880593
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cdb6c4d1-99d0-4e4f-9164-b636895d84b9/bb41e813-3fbc-4fa8-96fa-8759024f3046/7574748e-797c-458d-acd0-afc7f80a1504"
 storage_version_token = "1797977891571460"
 content_type = "text/html"
+
+[[outputs]]
+id = "K8qqmA2gxGmkcS5cYpVPn"
+uri = "file://Master_Requirements_List.pdf"
+type = "pdf"
+title = "EveryStone Master Requirements List & Roadmap (PDF)"
+description = "PDF Master Requirements List & Roadmap for everystone.com, updated with Morning Report (CTA) and 1-to-5 Star Customer Responsiveness Scoring, plus Replit's usability, management, and sales-efficiency recommendations."
+logical_id = "1e6bf766-a3ae-4f25-96d6-11c63d839a07"
+content_hash = "sha256:4fc276812de83e336366e68455ffb47862a12ec22903846f12a74c91e3245000"
+size = 377224
+mtime_ms = 1797978153296
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cdb6c4d1-99d0-4e4f-9164-b636895d84b9/1e6bf766-a3ae-4f25-96d6-11c63d839a07/8826bf1e-965d-4702-9450-512d0d442318"
+storage_version_token = "1797978159149190"
+content_type = "application/pdf"
