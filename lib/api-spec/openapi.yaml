@@ -3,20 +3,42 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: EveryStone internal sales workspace API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication and user profiles
+  - name: admin
+    description: Admin monthly roll-up and team management
+  - name: today
+    description: Morning briefing and priority queue
+  - name: accounts
+    description: Customer, prospect, and competitor accounts
+  - name: notes
+    description: Append-only quick notes and follow-ups
+  - name: contacts
+    description: Customer contacts
+  - name: deals
+    description: Pipeline stages and deals
+  - name: news
+    description: Customer and competitor news
+  - name: documents
+    description: Sales collateral and NDA-gated agreements
+  - name: compare
+    description: Shared competitor comparison battlecards
+  - name: csv
+    description: CSV import and export
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +46,2028 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/demo-accounts:
+    get:
+      operationId: listDemoAccounts
+      tags: [auth]
+      summary: List available development test profiles for quick login
+      responses:
+        "200":
+          description: Demo accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DemoAccount"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get currently signed-in user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Sign in with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: Sign out
+      responses:
+        "200":
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResponse"
+
+  /auth/profile:
+    patch:
+      operationId: updateMyProfile
+      tags: [auth]
+      summary: Update current user's profile details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [admin]
+      summary: List team roster and seat usage
+      responses:
+        "200":
+          description: Team roster
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamRosterResponse"
+    post:
+      operationId: createUser
+      tags: [admin]
+      summary: Add a sales professional (admin only, max 10 active reps)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: Created user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "400":
+          description: Validation or seat limit error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/{id}:
+    patch:
+      operationId: updateUser
+      tags: [admin]
+      summary: Update or toggle active status of a sales professional (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /admin/rollup:
+    get:
+      operationId: getAdminRollup
+      tags: [admin]
+      summary: Admin monthly roll-up of accounts, deal statuses, and sales across reps
+      parameters:
+        - name: repId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Admin roll-up dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRollupResponse"
+
+  /today:
+    get:
+      operationId: getTodayBriefing
+      tags: [today]
+      summary: Morning briefing with follow-ups due, recent customer news, competitor news, and prospects
+      parameters:
+        - name: repId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Today briefing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodayBriefingResponse"
+
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List accounts scoped to current rep or all accounts for admin
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: ownerId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: watched
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AccountSummary"
+    post:
+      operationId: createAccount
+      tags: [accounts]
+      summary: Create a new customer, prospect, or watched company
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountInput"
+      responses:
+        "201":
+          description: Created account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountSummary"
+
+  /accounts/{id}:
+    get:
+      operationId: getAccount
+      tags: [accounts]
+      summary: Get full account detail including contacts, deals, notes, news, NDAs, and shown log
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Account detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountDetail"
+    patch:
+      operationId: updateAccount
+      tags: [accounts]
+      summary: Update account details, ownership, enterprise co-owner, watch status, or prospect promotion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountUpdate"
+      responses:
+        "200":
+          description: Updated account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountSummary"
+
+  /accounts/{id}/nda:
+    post:
+      operationId: recordAccountNda
+      tags: [accounts]
+      summary: Record a signed NDA for an account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NdaInput"
+      responses:
+        "201":
+          description: NDA recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NdaRecord"
+
+  /accounts/{id}/shown:
+    post:
+      operationId: recordShownLog
+      tags: [accounts]
+      summary: Record what was shown to a company and NDA status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShownLogInput"
+      responses:
+        "201":
+          description: Shown log recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShownLogRecord"
+
+  /accounts/{id}/check-news:
+    post:
+      operationId: checkAccountNews
+      tags: [accounts]
+      summary: Run an on-demand public news check for one company using only search_query
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: News check result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsCheckResponse"
+
+  /notes:
+    get:
+      operationId: listNotes
+      tags: [notes]
+      summary: List append-only dated notes
+      parameters:
+        - name: accountId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: dealId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Notes list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NoteItem"
+    post:
+      operationId: createNote
+      tags: [notes]
+      summary: Save a new append-only note and update matching contact/deal activity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "201":
+          description: Created note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteItem"
+
+  /notes/parse:
+    post:
+      operationId: parseNoteText
+      tags: [notes]
+      summary: Parse a plain-English sentence into company, person, next step, due date, and competitor mentions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteParseInput"
+      responses:
+        "200":
+          description: Parsed note fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteParseResult"
+
+  /notes/{id}/followup:
+    patch:
+      operationId: toggleNoteFollowup
+      tags: [notes]
+      summary: Mark a note follow-up as done or undone without altering the note text
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FollowupToggleInput"
+      responses:
+        "200":
+          description: Updated note follow-up state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteItem"
+
+  /notes/{id}/draft-email:
+    post:
+      operationId: draftFollowupEmail
+      tags: [notes]
+      summary: Draft a follow-up email from the note and recent stored news for the user to copy and send
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Drafted email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailDraftResponse"
+
+  /contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List contacts scoped to current rep or all for admin
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: accountId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Contacts list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContactItem"
+    post:
+      operationId: createContact
+      tags: [contacts]
+      summary: Create a contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactInput"
+      responses:
+        "201":
+          description: Created contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactItem"
+
+  /contacts/{id}:
+    patch:
+      operationId: updateContact
+      tags: [contacts]
+      summary: Update a contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactUpdate"
+      responses:
+        "200":
+          description: Updated contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactItem"
+    delete:
+      operationId: deleteContact
+      tags: [contacts]
+      summary: Delete a contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResponse"
+
+  /stages:
+    get:
+      operationId: listStages
+      tags: [deals]
+      summary: List configured pipeline stages
+      responses:
+        "200":
+          description: Pipeline stages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StageItem"
+
+  /deals:
+    get:
+      operationId: listDeals
+      tags: [deals]
+      summary: List deals scoped to current rep or all for admin
+      parameters:
+        - name: stageId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: forecastCategory
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: ownerId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deals list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DealItem"
+    post:
+      operationId: createDeal
+      tags: [deals]
+      summary: Create a deal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealInput"
+      responses:
+        "201":
+          description: Created deal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealItem"
+
+  /deals/{id}:
+    patch:
+      operationId: updateDeal
+      tags: [deals]
+      summary: Update deal stage, amount, forecast category, close date, or reason for loss
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealUpdate"
+      responses:
+        "200":
+          description: Updated deal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealItem"
+    delete:
+      operationId: deleteDeal
+      tags: [deals]
+      summary: Delete a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResponse"
+
+  /news:
+    get:
+      operationId: listNews
+      tags: [news]
+      summary: List customer, competitor, and watch-list news
+      parameters:
+        - name: accountId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: watchedOnly
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: archived
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: News items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NewsItem"
+
+  /news/{id}/read:
+    post:
+      operationId: markNewsRead
+      tags: [news]
+      summary: Mark a news item as read (moves it to archive for this user)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResponse"
+    delete:
+      operationId: markNewsUnread
+      tags: [news]
+      summary: Restore a news item from archive
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked unread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResponse"
+
+  /documents:
+    get:
+      operationId: listDocuments
+      tags: [documents]
+      summary: List sales collateral and agreements with approval, NDA, and 6-month freshness flags
+      responses:
+        "200":
+          description: Documents list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DocumentItem"
+    post:
+      operationId: createDocument
+      tags: [documents]
+      summary: Add a document or new version (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+      responses:
+        "201":
+          description: Created document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentItem"
+
+  /documents/{id}/approve:
+    post:
+      operationId: approveDocument
+      tags: [documents]
+      summary: Approve an agreement for sending (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentItem"
+
+  /documents/{id}/send:
+    post:
+      operationId: sendDocument
+      tags: [documents]
+      summary: Record sending a document to an account (enforces internal-only, approval, and NDA rules)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentSendInput"
+      responses:
+        "201":
+          description: Send recorded and email drafted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentSendResponse"
+        "400":
+          description: Blocked by NDA, approval, or internal-only rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /compare:
+    get:
+      operationId: getComparisonMatrix
+      tags: [compare]
+      summary: Get shared side-by-side competitor comparison matrix and talking points
+      responses:
+        "200":
+          description: Comparison matrix
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComparisonMatrixResponse"
+
+  /compare/facts:
+    post:
+      operationId: upsertComparisonFact
+      tags: [compare]
+      summary: Add or update a comparison fact with source URL (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComparisonFactInput"
+      responses:
+        "200":
+          description: Saved comparison fact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComparisonFact"
+
+  /import/contacts:
+    post:
+      operationId: importContactsCsv
+      tags: [csv]
+      summary: Import contacts from CSV text, updating existing records instead of duplicating
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CsvImportInput"
+      responses:
+        "200":
+          description: Import summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsvImportResult"
+
+  /export/contacts:
+    get:
+      operationId: exportContactsCsv
+      tags: [csv]
+      summary: Export contacts as CSV (standard or Google Contacts format)
+      parameters:
+        - name: format
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: CSV content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsvExportResponse"
+
+  /export/deals:
+    get:
+      operationId: exportDealsCsv
+      tags: [csv]
+      summary: Export deals as CSV
+      responses:
+        "200":
+          description: CSV content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsvExportResponse"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    StatusResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+        message:
+          type: ["string", "null"]
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    DemoAccount:
+      type: object
+      required: [email, displayName, role, title, territory, passwordHint]
+      properties:
+        email:
+          type: string
+        displayName:
+          type: string
+        role:
+          type: string
+        title:
+          type: string
+        territory:
+          type: string
+        passwordHint:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    UserProfile:
+      type: object
+      required: [id, email, displayName, role, active, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        displayName:
+          type: string
+        role:
+          type: string
+        title:
+          type: ["string", "null"]
+        territory:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        active:
+          type: boolean
+        createdAt:
+          type: string
+
+    ProfileUpdate:
+      type: object
+      properties:
+        displayName:
+          type: string
+        title:
+          type: string
+        territory:
+          type: string
+        phone:
+          type: string
+
+    UserInput:
+      type: object
+      required: [email, displayName, password]
+      properties:
+        email:
+          type: string
+        displayName:
+          type: string
+        password:
+          type: string
+        title:
+          type: string
+        territory:
+          type: string
+        phone:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        displayName:
+          type: string
+        title:
+          type: string
+        territory:
+          type: string
+        phone:
+          type: string
+        active:
+          type: boolean
+
+    TeamRosterResponse:
+      type: object
+      required: [users, activeMemberCount, userLimit]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserProfile"
+        activeMemberCount:
+          type: integer
+        userLimit:
+          type: integer
+
+    AdminRollupSummary:
+      type: object
+      required:
+        - totalAccounts
+        - enterpriseSharedAccounts
+        - openDealsCount
+        - openPipelineAmount
+        - commitAmount
+        - bestCaseAmount
+        - pipelineAmount
+        - wonThisMonthAmount
+        - wonYtdAmount
+        - overdueFollowupsCount
+        - staleAccountsCount
+        - activeRepsCount
+        - repSeatLimit
+      properties:
+        totalAccounts:
+          type: integer
+        enterpriseSharedAccounts:
+          type: integer
+        openDealsCount:
+          type: integer
+        openPipelineAmount:
+          type: number
+        commitAmount:
+          type: number
+        bestCaseAmount:
+          type: number
+        pipelineAmount:
+          type: number
+        wonThisMonthAmount:
+          type: number
+        wonYtdAmount:
+          type: number
+        overdueFollowupsCount:
+          type: integer
+        staleAccountsCount:
+          type: integer
+        activeRepsCount:
+          type: integer
+        repSeatLimit:
+          type: integer
+
+    MonthlyRollupRow:
+      type: object
+      required: [month, monthLabel, wonAmount, wonCount, newOpenAmount, newOpenCount, lostAmount, lostCount, activeAccountsCount]
+      properties:
+        month:
+          type: string
+        monthLabel:
+          type: string
+        wonAmount:
+          type: number
+        wonCount:
+          type: integer
+        newOpenAmount:
+          type: number
+        newOpenCount:
+          type: integer
+        lostAmount:
+          type: number
+        lostCount:
+          type: integer
+        activeAccountsCount:
+          type: integer
+
+    StageBreakdownRow:
+      type: object
+      required: [stageId, stageName, progressPct, dealCount, totalAmount]
+      properties:
+        stageId:
+          type: integer
+        stageName:
+          type: string
+        progressPct:
+          type: integer
+        outcome:
+          type: ["string", "null"]
+        dealCount:
+          type: integer
+        totalAmount:
+          type: number
+
+    RepRollupRow:
+      type: object
+      required: [userId, displayName, accountsCount, sharedAccountsCount, openDealsCount, openAmount, commitAmount, wonAmount, overdueFollowupsCount]
+      properties:
+        userId:
+          type: integer
+        displayName:
+          type: string
+        territory:
+          type: ["string", "null"]
+        accountsCount:
+          type: integer
+        sharedAccountsCount:
+          type: integer
+        openDealsCount:
+          type: integer
+        openAmount:
+          type: number
+        commitAmount:
+          type: number
+        wonAmount:
+          type: number
+        overdueFollowupsCount:
+          type: integer
+        lastNoteAt:
+          type: ["string", "null"]
+
+    AccountRollupRow:
+      type: object
+      required: [id, name, openDealsCount, openAmount, commitAmount, wonAmount, staleness, isEnterpriseShared, hasNda]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        marketSegment:
+          type: ["string", "null"]
+        ownerId:
+          type: ["integer", "null"]
+        ownerName:
+          type: ["string", "null"]
+        coOwnerId:
+          type: ["integer", "null"]
+        coOwnerName:
+          type: ["string", "null"]
+        isEnterpriseShared:
+          type: boolean
+        openDealsCount:
+          type: integer
+        openAmount:
+          type: number
+        commitAmount:
+          type: number
+        wonAmount:
+          type: number
+        staleness:
+          type: string
+        lastActivityDate:
+          type: ["string", "null"]
+        hasNda:
+          type: boolean
+
+    AdminRollupResponse:
+      type: object
+      required: [summary, monthlySales, byStage, byRep, accountStatusRollup]
+      properties:
+        summary:
+          $ref: "#/components/schemas/AdminRollupSummary"
+        monthlySales:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyRollupRow"
+        byStage:
+          type: array
+          items:
+            $ref: "#/components/schemas/StageBreakdownRow"
+        byRep:
+          type: array
+          items:
+            $ref: "#/components/schemas/RepRollupRow"
+        accountStatusRollup:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountRollupRow"
+
+    AccountSummary:
+      type: object
+      required: [id, name, kind, watched, isEnterpriseShared, hasNda, openDealsCount, totalOpenAmount, committedAmount, staleness]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        kind:
+          type: string
+        marketSegment:
+          type: ["string", "null"]
+        ownerId:
+          type: ["integer", "null"]
+        ownerName:
+          type: ["string", "null"]
+        coOwnerId:
+          type: ["integer", "null"]
+        coOwnerName:
+          type: ["string", "null"]
+        isEnterpriseShared:
+          type: boolean
+        searchQuery:
+          type: ["string", "null"]
+        about:
+          type: ["string", "null"]
+        aboutSourceName:
+          type: ["string", "null"]
+        aboutSourceUrl:
+          type: ["string", "null"]
+        aboutCheckedOn:
+          type: ["string", "null"]
+        watched:
+          type: boolean
+        suggestedBecause:
+          type: ["string", "null"]
+        dismissedAt:
+          type: ["string", "null"]
+        hasNda:
+          type: boolean
+        openDealsCount:
+          type: integer
+        totalOpenAmount:
+          type: number
+        committedAmount:
+          type: number
+        lastUpdate:
+          type: ["string", "null"]
+        staleness:
+          type: string
+
+    AccountInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+        marketSegment:
+          type: string
+        ownerId:
+          type: integer
+        coOwnerId:
+          type: ["integer", "null"]
+        isEnterpriseShared:
+          type: boolean
+        searchQuery:
+          type: string
+        about:
+          type: string
+        aboutSourceName:
+          type: string
+        aboutSourceUrl:
+          type: string
+        watched:
+          type: boolean
+
+    AccountUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+        marketSegment:
+          type: string
+        ownerId:
+          type: ["integer", "null"]
+        coOwnerId:
+          type: ["integer", "null"]
+        isEnterpriseShared:
+          type: boolean
+        watched:
+          type: boolean
+        dismissedAt:
+          type: ["string", "null"]
+        about:
+          type: string
+        aboutSourceName:
+          type: string
+        aboutSourceUrl:
+          type: string
+
+    NdaRecord:
+      type: object
+      required: [id, accountId, signedOn, createdAt]
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        signedOn:
+          type: string
+        expiresOn:
+          type: ["string", "null"]
+        markedByName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    NdaInput:
+      type: object
+      required: [signedOn]
+      properties:
+        signedOn:
+          type: string
+        expiresOn:
+          type: ["string", "null"]
+
+    ShownLogRecord:
+      type: object
+      required: [id, accountId, shownOn, what, ndaStatus, createdAt]
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        shownOn:
+          type: string
+        what:
+          type: string
+        attendees:
+          type: ["string", "null"]
+        ndaStatus:
+          type: string
+        loggedByName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ShownLogInput:
+      type: object
+      required: [what]
+      properties:
+        shownOn:
+          type: string
+        what:
+          type: string
+        attendees:
+          type: string
+        ndaStatus:
+          type: string
+
+    AccountDetail:
+      type: object
+      required: [account, contacts, deals, notes, news, ndas, shownLogs, documentSends]
+      properties:
+        account:
+          $ref: "#/components/schemas/AccountSummary"
+        contacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContactItem"
+        deals:
+          type: array
+          items:
+            $ref: "#/components/schemas/DealItem"
+        notes:
+          type: array
+          items:
+            $ref: "#/components/schemas/NoteItem"
+        news:
+          type: array
+          items:
+            $ref: "#/components/schemas/NewsItem"
+        ndas:
+          type: array
+          items:
+            $ref: "#/components/schemas/NdaRecord"
+        shownLogs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShownLogRecord"
+        documentSends:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentSendRecord"
+
+    NoteItem:
+      type: object
+      required: [id, accountId, accountName, rawText, happenedOn, followupDone, createdAt]
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        accountName:
+          type: string
+        dealId:
+          type: ["integer", "null"]
+        dealName:
+          type: ["string", "null"]
+        contactId:
+          type: ["integer", "null"]
+        contactName:
+          type: ["string", "null"]
+        authorId:
+          type: ["integer", "null"]
+        authorName:
+          type: ["string", "null"]
+        rawText:
+          type: string
+        happenedOn:
+          type: string
+        nextStep:
+          type: ["string", "null"]
+        nextStepDue:
+          type: ["string", "null"]
+        followupDone:
+          type: boolean
+        followupOverdue:
+          type: boolean
+        createdAt:
+          type: string
+
+    NoteParseInput:
+      type: object
+      required: [rawText]
+      properties:
+        rawText:
+          type: string
+
+    NoteParseResult:
+      type: object
+      required: [rawText, happenedOn, isNewContact]
+      properties:
+        rawText:
+          type: string
+        accountId:
+          type: ["integer", "null"]
+        accountName:
+          type: ["string", "null"]
+        contactId:
+          type: ["integer", "null"]
+        contactName:
+          type: ["string", "null"]
+        dealId:
+          type: ["integer", "null"]
+        happenedOn:
+          type: string
+        nextStep:
+          type: ["string", "null"]
+        nextStepDue:
+          type: ["string", "null"]
+        isNewContact:
+          type: boolean
+        mentionedCompetitorId:
+          type: ["integer", "null"]
+        mentionedCompetitorName:
+          type: ["string", "null"]
+
+    NoteInput:
+      type: object
+      required: [accountId, rawText]
+      properties:
+        accountId:
+          type: integer
+        dealId:
+          type: ["integer", "null"]
+        contactId:
+          type: ["integer", "null"]
+        newContactName:
+          type: ["string", "null"]
+        rawText:
+          type: string
+        happenedOn:
+          type: string
+        nextStep:
+          type: ["string", "null"]
+        nextStepDue:
+          type: ["string", "null"]
+
+    FollowupToggleInput:
+      type: object
+      required: [done]
+      properties:
+        done:
+          type: boolean
+
+    EmailDraftResponse:
+      type: object
+      required: [toName, subject, body, suggestedDocuments]
+      properties:
+        toName:
+          type: string
+        toEmail:
+          type: ["string", "null"]
+        subject:
+          type: string
+        body:
+          type: string
+        referencedNewsHeadline:
+          type: ["string", "null"]
+        referencedNewsUrl:
+          type: ["string", "null"]
+        suggestedDocuments:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentItem"
+
+    ContactItem:
+      type: object
+      required: [id, accountId, accountName, name, status, contactFreshness, googleExport]
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        accountName:
+          type: string
+        ownerId:
+          type: ["integer", "null"]
+        ownerName:
+          type: ["string", "null"]
+        name:
+          type: string
+        title:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        status:
+          type: string
+        bio:
+          type: ["string", "null"]
+        bioSourceUrl:
+          type: ["string", "null"]
+        googleExport:
+          type: boolean
+        lastContactedAt:
+          type: ["string", "null"]
+        daysSinceContact:
+          type: ["integer", "null"]
+        contactFreshness:
+          type: string
+
+    ContactInput:
+      type: object
+      required: [accountId, name]
+      properties:
+        accountId:
+          type: integer
+        name:
+          type: string
+        title:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+        bio:
+          type: string
+        bioSourceUrl:
+          type: string
+
+    ContactUpdate:
+      type: object
+      properties:
+        accountId:
+          type: integer
+        name:
+          type: string
+        title:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+        bio:
+          type: string
+        bioSourceUrl:
+          type: string
+
+    StageItem:
+      type: object
+      required: [id, name, position, progressPct]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        position:
+          type: integer
+        progressPct:
+          type: integer
+        outcome:
+          type: ["string", "null"]
+        exitCriteria:
+          type: ["string", "null"]
+
+    DealItem:
+      type: object
+      required: [id, accountId, accountName, name, dealLabel, stageId, stageName, progressPct, forecastCategory, amount, staleness, nextStepOverdue]
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        accountName:
+          type: string
+        contactId:
+          type: ["integer", "null"]
+        contactName:
+          type: ["string", "null"]
+        ownerId:
+          type: ["integer", "null"]
+        ownerName:
+          type: ["string", "null"]
+        name:
+          type: string
+        dealLabel:
+          type: string
+        description:
+          type: ["string", "null"]
+        stageId:
+          type: integer
+        stageName:
+          type: string
+        progressPct:
+          type: integer
+        outcome:
+          type: ["string", "null"]
+        forecastCategory:
+          type: string
+        amount:
+          type: number
+        closingDate:
+          type: ["string", "null"]
+        reasonForLoss:
+          type: ["string", "null"]
+        lastUpdate:
+          type: ["string", "null"]
+        daysSinceUpdate:
+          type: ["integer", "null"]
+        staleness:
+          type: string
+        nextStep:
+          type: ["string", "null"]
+        nextStepDue:
+          type: ["string", "null"]
+        nextStepOverdue:
+          type: boolean
+
+    DealInput:
+      type: object
+      required: [accountId, name, stageId]
+      properties:
+        accountId:
+          type: integer
+        contactId:
+          type: ["integer", "null"]
+        name:
+          type: string
+        description:
+          type: string
+        stageId:
+          type: integer
+        forecastCategory:
+          type: string
+        amount:
+          type: number
+        closingDate:
+          type: ["string", "null"]
+
+    DealUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        contactId:
+          type: ["integer", "null"]
+        stageId:
+          type: integer
+        forecastCategory:
+          type: string
+        amount:
+          type: number
+        closingDate:
+          type: ["string", "null"]
+        reasonForLoss:
+          type: ["string", "null"]
+
+    NewsItem:
+      type: object
+      required: [id, accountId, companyName, companyKind, watched, signal, publishedOn, headline, sourceName, sourceUrl, daysOld, newThisWeek, isRead, onToday]
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        companyName:
+          type: string
+        companyKind:
+          type: string
+        watched:
+          type: boolean
+        signal:
+          type: string
+        publishedOn:
+          type: string
+        headline:
+          type: string
+        summary:
+          type: ["string", "null"]
+        sourceName:
+          type: string
+        sourceUrl:
+          type: string
+        suggestedMove:
+          type: ["string", "null"]
+        openingLine:
+          type: ["string", "null"]
+        daysOld:
+          type: integer
+        newThisWeek:
+          type: boolean
+        isRead:
+          type: boolean
+        onToday:
+          type: boolean
+
+    NewsCheckResponse:
+      type: object
+      required: [checkedAt, searchQueryUsed, itemsFound, message]
+      properties:
+        checkedAt:
+          type: string
+        searchQueryUsed:
+          type: string
+        itemsFound:
+          type: integer
+        message:
+          type: string
+
+    TodayBriefingResponse:
+      type: object
+      required: [greeting, lastNewsRunStatus, followups, customerNews, competitorNews, archivedNews, prospects]
+      properties:
+        greeting:
+          type: string
+        lastNewsRunAt:
+          type: ["string", "null"]
+        lastNewsRunStatus:
+          type: string
+        followups:
+          type: array
+          items:
+            $ref: "#/components/schemas/NoteItem"
+        customerNews:
+          type: array
+          items:
+            $ref: "#/components/schemas/NewsItem"
+        competitorNews:
+          type: array
+          items:
+            $ref: "#/components/schemas/NewsItem"
+        archivedNews:
+          type: array
+          items:
+            $ref: "#/components/schemas/NewsItem"
+        prospects:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountSummary"
+
+    DocumentItem:
+      type: object
+      required: [id, name, category, internalOnly, ndaRequired, versionLabel, fileDate, isStale, isApproved, sendCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        useWhen:
+          type: ["string", "null"]
+        emailText:
+          type: ["string", "null"]
+        internalOnly:
+          type: boolean
+        ndaRequired:
+          type: boolean
+        versionLabel:
+          type: string
+        fileDate:
+          type: string
+        isStale:
+          type: boolean
+        isApproved:
+          type: boolean
+        approvedByName:
+          type: ["string", "null"]
+        approvedAt:
+          type: ["string", "null"]
+        sendCount:
+          type: integer
+
+    DocumentInput:
+      type: object
+      required: [name, category, versionLabel, fileDate]
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        useWhen:
+          type: string
+        emailText:
+          type: string
+        internalOnly:
+          type: boolean
+        ndaRequired:
+          type: boolean
+        versionLabel:
+          type: string
+        fileDate:
+          type: string
+
+    DocumentSendRecord:
+      type: object
+      required: [id, documentId, documentName, versionLabel, accountId, accountName, sentAt]
+      properties:
+        id:
+          type: integer
+        documentId:
+          type: integer
+        documentName:
+          type: string
+        versionLabel:
+          type: string
+        accountId:
+          type: integer
+        accountName:
+          type: string
+        contactName:
+          type: ["string", "null"]
+        sentByName:
+          type: ["string", "null"]
+        sentAt:
+          type: string
+
+    DocumentSendInput:
+      type: object
+      required: [accountId]
+      properties:
+        accountId:
+          type: integer
+        contactId:
+          type: ["integer", "null"]
+
+    DocumentSendResponse:
+      type: object
+      required: [sendRecord, draftedSubject, draftedBody, followupNoteId]
+      properties:
+        sendRecord:
+          $ref: "#/components/schemas/DocumentSendRecord"
+        draftedSubject:
+          type: string
+        draftedBody:
+          type: string
+        followupNoteId:
+          type: integer
+
+    ComparisonCompetitor:
+      type: object
+      required: [id, name, watched]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        about:
+          type: ["string", "null"]
+        aboutSourceUrl:
+          type: ["string", "null"]
+        watched:
+          type: boolean
+
+    ComparisonFact:
+      type: object
+      required: [id, attribute, position, value, confidential, placeholder, checkedOn]
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: ["integer", "null"]
+        attribute:
+          type: string
+        position:
+          type: integer
+        value:
+          type: string
+        sourceUrl:
+          type: ["string", "null"]
+        confidential:
+          type: boolean
+        placeholder:
+          type: boolean
+        checkedOn:
+          type: string
+
+    ComparisonPoint:
+      type: object
+      required: [id, accountId, side, point, confirmFirst, position]
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        side:
+          type: string
+        point:
+          type: string
+        whatToSay:
+          type: ["string", "null"]
+        confirmFirst:
+          type: boolean
+        position:
+          type: integer
+
+    ComparisonMatrixResponse:
+      type: object
+      required: [competitors, attributes, ourFacts, competitorFacts, points]
+      properties:
+        competitors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComparisonCompetitor"
+        attributes:
+          type: array
+          items:
+            type: string
+        ourFacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComparisonFact"
+        competitorFacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComparisonFact"
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComparisonPoint"
+
+    ComparisonFactInput:
+      type: object
+      required: [attribute, value]
+      properties:
+        accountId:
+          type: ["integer", "null"]
+        attribute:
+          type: string
+        value:
+          type: string
+        sourceUrl:
+          type: ["string", "null"]
+        confidential:
+          type: boolean
+        placeholder:
+          type: boolean
+
+    CsvImportInput:
+      type: object
+      required: [csvText]
+      properties:
+        csvText:
+          type: string
+
+    CsvImportResult:
+      type: object
+      required: [created, updated, notesImported, errors]
+      properties:
+        created:
+          type: integer
+        updated:
+          type: integer
+        notesImported:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
+
+    CsvExportResponse:
+      type: object
+      required: [filename, csvContent, rowCount]
+      properties:
+        filename:
+          type: string
+        csvContent:
+          type: string
+        rowCount:
+          type: integer

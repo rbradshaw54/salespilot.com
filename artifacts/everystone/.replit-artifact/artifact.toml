@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "EveryStone"
+description = "EveryStone (everystone.com) is an internal B2B sales workspace and lightweight CRM for Autonomous Systems. Features an Admin portal with monthly roll-up dashboards, team and account-ownership management, and document/battlecard administration, alongside individual Sales Professional portals with one-sentence note capture, morning follow-up queues, customer/competitor news, NDA-gated documents, and shared competitor comparisons."
+version = "1.0.0"
+id = "artifacts/everystone"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24554
+
+[services.development]
+run = "pnpm --filter @workspace/everystone run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/everystone", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/everystone/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24554"
+BASE_PATH = "/"

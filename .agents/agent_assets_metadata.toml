@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "EjdmDkfs-MzTx34tSyS84"
+uri = "file://Master_Requirements_List.html"
+type = "html"
+title = "EveryStone Master Requirements List & Roadmap"
+description = "Complete features and roadmap document for everystone.com, including Admin monthly roll-up, Sales Professional portals, and Replit's recommendations for ease of use, management, and sales efficiency."
+logical_id = "bb41e813-3fbc-4fa8-96fa-8759024f3046"
+content_hash = "sha256:fa1a779d9293644f90837c6863c6092deaac938283c68220c5ae9d8a84f82538"
+size = 14468
+mtime_ms = 1797977880593
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cdb6c4d1-99d0-4e4f-9164-b636895d84b9/bb41e813-3fbc-4fa8-96fa-8759024f3046/7574748e-797c-458d-acd0-afc7f80a1504"
+storage_version_token = "1797977891571460"
+content_type = "text/html"

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EveryStone — Master Requirements List & Roadmap</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #475569;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --sky: #dbeafe;
+    --green-bg: #dcfce7; --green-ink: #166534;
+    --amber-bg: #fef3c7; --amber-ink: #92400e;
+    --blue-bg: #dbeafe; --blue-ink: #1e40af;
+    --slate-bg: #f1f5f9; --slate-ink: #334155;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Figtree, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+  header { background: var(--primary-dark); color: #fff; padding: 36px 24px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  header h1 { margin: 0 0 8px; font-size: 32px; font-weight: 800; letter-spacing: -0.02em; }
+  header p { margin: 0; color: #dbeafe; font-size: 16px; }
+  .meta-bar { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; font-size: 14px; color: #bfdbfe; }
+  main { padding: 32px 24px 64px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; margin-bottom: 24px; }
+  h2 { margin: 0 0 14px; font-size: 22px; font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--sky); padding-bottom: 8px; }
+  h3 { margin: 20px 0 10px; font-size: 17px; font-weight: 700; color: var(--primary-dark); }
+  p { margin: 0 0 12px; color: var(--muted); }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; color: var(--ink); }
+  li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--slate-bg); font-weight: 700; color: var(--ink); }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .b-live { background: var(--green-bg); color: var(--green-ink); }
+  .b-launch { background: var(--amber-bg); color: var(--amber-ink); }
+  .b-road { background: var(--blue-bg); color: var(--blue-ink); }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 12px; }
+  .idea-card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .idea-card h4 { margin: 0 0 8px; font-size: 16px; color: var(--primary-dark); }
+  .idea-card ul { padding-left: 18px; margin: 0; font-size: 14px; color: var(--muted); }
+  .idea-card li { margin-bottom: 8px; }
+  .callout { background: var(--sky); border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 8px; color: var(--ink); font-size: 14.5px; margin-bottom: 16px; }
+  @media print { header { background: #1d4ed8 !important; -webkit-print-color-adjust: exact; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>EveryStone — Master Requirements List &amp; Roadmap</h1>
+      <p>Internal B2B Sales Workspace, Admin Monthly Roll-Up &amp; Sales Efficiency Plan for everystone.com</p>
+      <div class="meta-bar">
+        <span><strong>Organization:</strong> Autonomous Systems (Xense &amp; Now!)</span>
+        <span><strong>Domain:</strong> everystone.com</span>
+        <span><strong>Date:</strong> December 22, 2026</span>
+        <span><strong>Database:</strong> Replit Development DB (Testing Only)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <h2>1. Core Principles &amp; Product Architecture</h2>
+      <div class="callout">
+        <strong>Non-Negotiable Rules:</strong> No probability percentages, no weighted pipeline totals, and no "likelihood to buy" scores anywhere. Every news item or competitor claim requires a verified source and date. Notes are append-only and never sent to web search. Emails are drafted for the rep to review and send.
+      </div>
+      <ul>
+        <li><strong>Admin Login &amp; Profile:</strong> Single Admin seat overseeing up to 10 active Sales Professionals, with a Monthly Roll-Up Dashboard (accounts, deal statuses/stages, monthly won/open/lost sales, Forecast Categories, rep activity, and account staleness/NDA compliance).</li>
+        <li><strong>Sales Professional Portals:</strong> Each rep logs into their own profile to manage their assigned accounts, contacts, deals, notes, and morning "Act On" follow-ups.</li>
+        <li><strong>Account Ownership Model:</strong> One primary salesperson per account by default, with an explicit <em>Enterprise Co-Owner</em> option for large accounts requiring two reps.</li>
+        <li><strong>Shared Intelligence:</strong> Competitor battlecards (Compare), Watch List signals, industry news, and Sales Collateral / Agreements are shared across the entire team.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>2. Master Requirements List</h2>
+
+      <h3>A. Admin Portal, Monthly Roll-Up &amp; Multi-Rep Access</h3>
+      <table>
+        <thead><tr><th style="width:60px">ID</th><th>Requirement</th><th style="width:120px">Status</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td>Dedicated Admin login &amp; profile with full cross-rep visibility</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>A2</td><td>Individual Sales Professional portals scoped to each rep's accounts, contacts, deals &amp; follow-ups</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>A3</td><td>Enforce 1 Admin + up to 10 active sales reps (11th active rep refused)</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>A4</td><td>Admin team management: add reps, edit territory/title, toggle active/inactive without losing note history</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>A5</td><td>1-rep-per-account ownership + optional Enterprise Co-Owner assignment for huge accounts</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>A6</td><td>Admin Monthly Roll-Up: monthly won/open/lost sales, active accounts per month, stage breakdown, Forecast Categories (Commit / Best Case / Pipeline), per-rep performance, staleness &amp; NDA status</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>A7</td><td>Admin role transfer &amp; production SSO / invite-only auth hardening</td><td><span class="badge b-launch">Launch</span></td></tr>
+          <tr><td>A8</td><td>Multi-company SaaS sign-up &amp; tiered seat plans (if commercialized later)</td><td><span class="badge b-road">Roadmap</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3>B. Notes, Follow-Ups &amp; Morning Briefing</h3>
+      <table>
+        <thead><tr><th style="width:60px">ID</th><th>Requirement</th><th style="width:120px">Status</th></tr></thead>
+        <tbody>
+          <tr><td>N1–N4</td><td>One plain-English sentence note entry; automatic timestamping; extracts company, contact, next step, due date &amp; competitor mentions with "Looks right" confirmation</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>N5–N7</td><td>Today "Act On" queue (overdue + due within 7 days), one-click Done, follow-up email drafting with recent news (&lt;60 days), and auto-add new contacts</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>N8</td><td>Append-only immutable notes (past notes cannot be rewritten or deleted)</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>N9</td><td>LLM-assisted sentence parsing &amp; email drafting using stored facts only (note text never sent to web search)</td><td><span class="badge b-launch">Launch</span></td></tr>
+          <tr><td>N10</td><td>Mobile voice-to-note dictation after customer meetings</td><td><span class="badge b-road">Roadmap</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3>C. News, Watch List &amp; Shared Competitor Intelligence</h3>
+      <table>
+        <thead><tr><th style="width:60px">ID</th><th>Requirement</th><th style="width:120px">Status</th></tr></thead>
+        <tbody>
+          <tr><td>W1–W5</td><td>Recent customer news (30-day Today window, "New this week" badge, searchable archive), verified source links &amp; dates, labeled suggestions, and warm prospects tied to existing customers</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>W6–W8</td><td>Shared Watch List (News, Product, Patent, Leaders, Hiring, Website, Events), dated "What we've shown them" log, shared Competitor Compare battlecard with Admin inline fact editing, and on-demand "Check now"</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>W9–W11</td><td>Automated overnight news scouting job with daily search-budget cap, public contact work bios, and daily watch-list patent/careers/website diff checks</td><td><span class="badge b-launch">Launch</span></td></tr>
+          <tr><td>W12–W13</td><td>Competitor win/loss tag log, launch alerts, and optional morning email digest</td><td><span class="badge b-road">Roadmap</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3>D. CRM (Contacts, Deals) &amp; NDA-Gated Documents</h3>
+      <table>
+        <thead><tr><th style="width:60px">ID</th><th>Requirement</th><th style="width:120px">Status</th></tr></thead>
+        <tbody>
+          <tr><td>D1–D7</td><td>Contacts CRUD with green/yellow/red freshness, Deals with Stages &amp; Forecast Categories (no probabilities), auto-update from notes, Account hub, CSV import (with Notes) &amp; CSV/Google Contacts export</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>F1–F5</td><td>Shared Documents library, 6-month staleness warning, server-enforced Internal-Only / Agreement Approval / Active NDA blocks, Send-to-Customer email drafting + automatic 3-day follow-up note</td><td><span class="badge b-live">Live in Dev</span></td></tr>
+          <tr><td>F6</td><td>Private App Storage for binary PDF/DOCX files with version history &amp; expiring download links</td><td><span class="badge b-launch">Launch</span></td></tr>
+          <tr><td>F7–F8</td><td>Demo Device Loaner Tracker (serial/seal #, return dates) &amp; e-signature for NDAs/Loan Agreements</td><td><span class="badge b-road">Roadmap</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>3. Replit's Recommendations: Usability, Management &amp; Sales Efficiency</h2>
+      <div class="grid-3">
+        <div class="idea-card">
+          <h4>Make It Easy to Use</h4>
+          <ul>
+            <li><strong>Universal Quick-Capture (<code>Cmd+K</code>):</strong> Drop a note or jump to any account/battlecard from anywhere in one keystroke.</li>
+            <li><strong>Copy + Open Mail App:</strong> One-click <code>mailto:</code> launch alongside Copy, keeping humans in full control of sending.</li>
+            <li><strong>Mobile PWA + Voice Notes:</strong> Install on iPhone/Android home screen for 10-second voice notes right after site visits.</li>
+            <li><strong>Competitor Pop-Up in Notes:</strong> Naming VIAVI, Infovista, or Keysight in a note links directly to the Compare battlecard.</li>
+          </ul>
+        </div>
+        <div class="idea-card">
+          <h4>Make It Easy to Manage</h4>
+          <ul>
+            <li><strong>1-Click Monthly Roll-Up Export:</strong> Export monthly sales, Commit totals, and rep activity cleanly for CEO/board reviews.</li>
+            <li><strong>Visual Ownership Matrix:</strong> Reassign accounts or toggle Enterprise Co-Owners in two clicks from the Admin panel.</li>
+            <li><strong>180-Day Freshness Radar:</strong> Surface stale collateral and outdated competitor facts right on the Admin dashboard.</li>
+            <li><strong>Clean Rep Offboarding:</strong> Turning off a rep prompts bulk reassignment of open accounts while preserving historical note authorship.</li>
+            <li><strong>Close-Date Slip Counter:</strong> Track deal-date slips honestly without inventing fake probability percentages.</li>
+          </ul>
+        </div>
+        <div class="idea-card">
+          <h4>Increase Sales Efficiencies</h4>
+          <ul>
+            <li><strong>3-Day Collateral Follow-Up Loop:</strong> Sending a datasheet automatically queues a 3-day follow-up on the rep's Today page.</li>
+            <li><strong>Stale-Account Radar:</strong> Flag open accounts quiet for 30+ (amber) or 60+ (red) days to generate instant call lists.</li>
+            <li><strong>Warm-Prospect Chaining:</strong> Turn customer contract wins into warm, context-rich venue/integrator outreach.</li>
+            <li><strong>60-Second Pre-Call Brief:</strong> One mobile card showing last 3 notes, NDA status, latest news, and battlecard bullets.</li>
+            <li><strong>Win/Loss Competitor Loop:</strong> Feed real closed-deal competitor outcomes straight into shared Compare talking points.</li>
+            <li><strong>Demo Loaner Velocity Tracker:</strong> Alert reps 5 days before Xense evaluation kit return dates to convert trials to proposals.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Phased Roadmap</h2>
+      <ol>
+        <li><strong>Phase 1 — Development &amp; Testing (Live Now on Replit Dev DB):</strong> Full multi-rep &amp; Admin web app, monthly roll-up dashboard, shared competitor intelligence, NDA-gated collateral, and dev test profiles (no production database created).</li>
+        <li><strong>Phase 2 — Production Launch &amp; 2-Week Team Trial:</strong> Connect <code>everystone.com</code> domain, provision production database when approved, enable scheduled overnight web-search news runs with daily budget cap, wire App Storage for PDF/DOCX files, and import verified live tracker data.</li>
+        <li><strong>Phase 3 — Sales Acceleration:</strong> Mobile PWA + voice dictation, Demo Device Loaner Tracker, e-signatures, Pre-Call 60-Second Brief, and Competitor Win/Loss analytics.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
