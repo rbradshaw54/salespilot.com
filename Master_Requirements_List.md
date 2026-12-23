@@ -93,10 +93,11 @@ EveryStone (`everystone.com`) is a fast, light-mode, internal B2B sales workspac
 | D5 | Saving a note automatically updates contact last-contacted date and deal/account activity | **Live in Dev** | S (D7) |
 | D6 | Account detail hub: contacts, deals, notes, news, NDAs, shown log, and sent documents | **Live in Dev** | S (D8) |
 | D7 | CSV contact import (upsert without duplicates + imports Notes column as dated notes) and CSV / Google Contacts / Deals export | **Live in Dev** | Randy (D9, D10) |
-| D8 | **Customer Responsiveness Scoring (1 to 5 Stars)**: Rate every customer account 1–5 stars based on response vs. lack of response to outreach so reps focus energy on responsive customers (behavior-based engagement score, never a deal probability or weighted pipeline multiplier) | **Launch / Roadmap** | Randy |
+| D8 | **Sales Funnel Activity & Responsiveness Score (1 to 5 Stars)**: Score every customer account 1–5 based on customer activity and message responsiveness (1 = non-responsive, 5 = highly responsive) so reps prioritize responsive customers (activity score only — never a deal probability or weighted pipeline multiplier) | **Launch / Roadmap** | Randy |
 | D9 | Admin stage configuration editor (rename stages and edit exit criteria) | **Roadmap** | Randy (D14) |
 | D10 | "Parked" deals with a scheduled resurface date | **Roadmap** | D16 |
 | D11 | Automatic Google Contacts two-way sync | **Roadmap** | D17 |
+| G12 | **Global Devices Deployed Counter (Landing Page)**: Display the total number of Xense devices deployed worldwide prominently on the landing/login page (Admin-configurable or synced from Now! platform telemetry) to show real-world scale at a glance | **Launch / Roadmap** | Randy |
 
 ### E. Documents, Collateral & NDA Governance (F1–F13)
 
@@ -130,8 +131,15 @@ EveryStone (`everystone.com`) is a fast, light-mode, internal B2B sales workspac
 5. **Change Audit Trail & Slip Counter**: Track how many times a deal's closing date has slipped or its amount changed (surfaced quietly on the Admin Roll-Up) — giving leadership honest deal-health visibility without ever resorting to fake probability percentages.
 
 ### Idea Track 3: Ideas to Increase Sales Efficiencies
-1. **Morning Report (CTA) + 1–5 Star Customer Responsiveness Filter**: Combine the daily Morning Report (CTA) with 1-to-5 star customer responsiveness scoring so reps always work from the top down — responsive 4–5 star customers with open momentum get first-hour attention, while 1–2 star non-responsive accounts are automatically flagged for lighter-touch check-ins instead of draining rep hours.
-2. **Automatic 3-Day Collateral Follow-Up Loop**: Already wired in Dev — every time a rep sends a datasheet or proposal from Documents, EveryStone schedules a 3-day follow-up on their Today page automatically so warm momentum never dies.
+1. **Morning Report (CTA) + Automated 1–5 Sales Funnel Activity Score**: Combine the daily Morning Report (CTA) with an automated 1–5 customer activity score so reps work top-down — responsive 4–5 star customers with active engagement get first-hour attention, while 1–2 star silent accounts drop to low-effort nurture.
+   - **How Replit Recommends Automating the 1–5 Score (Zero Manual Data Entry):**
+     - **Outbound vs. Reply Tracking**: Add a 1-click "Customer Replied" vs. "Outbound / Waiting" flag on notes (and optional BCC-to-EveryStone or Gmail/Outlook read-only thread sync at Launch). Consecutive unanswered touches automatically step the score down (3 → 2 → 1); a customer reply immediately restores momentum (4–5).
+     - **Response-Time Velocity**: Weight quick replies (under 48 hours) higher than multi-week lags so active buyers surface above slow movers.
+     - **Collateral & Link Engagement**: When reps send tracked private document links (datasheets, quotes, loan agreements), opens/downloads automatically count as verified customer activity and nudge the score up.
+     - **Meeting & Demo Anchoring + Time Decay**: Logged live demos (`shown_log`) or active Xense loaner evaluations anchor the account at 4–5 stars, then automatically decay by 1 star after 14, 30, and 60 days of silence unless new customer activity occurs.
+     - **Nightly Auto-Score with Audit Trail**: Recompute scores nightly from real database events (notes, replies, document opens, meetings) with an optional rep override note when offline context matters.
+2. **Global Devices Deployed Counter on Landing Page**: Show a verified live counter of Xense sensors deployed worldwide (either updated by Admin or pulled automatically from the Now! monitoring API, with optional region counts) right on the landing page to establish immediate scale and trust.
+3. **Automatic 3-Day Collateral Follow-Up Loop**: Already wired in Dev — every time a rep sends a datasheet or proposal from Documents, EveryStone schedules a 3-day follow-up on their Today page automatically so warm momentum never dies.
 2. **Stale-Account & Silent-Contact Radar**: Highlight high-value open accounts with zero notes in 30+ days (amber) or 60+ days (red) directly at the top of both the rep's Customers list and the Admin Roll-Up, turning neglected pipeline into immediate call lists.
 3. **Warm-Prospect Chaining**: When a customer wins a major contract (like Verizon Business winning a 24-building Navy Federal deployment), automatically surface the end-venue as a warm prospect with a pre-written "Connection" and "First Question" so reps call with context instead of cold-calling.
 4. **Pre-Call 60-Second Brief**: Add a compact "Pre-Call View" button on every Account page that condenses the last 3 notes, open deals, active NDA status, latest verified news headline, and relevant competitor talking points onto one phone-friendly screen before dialing.

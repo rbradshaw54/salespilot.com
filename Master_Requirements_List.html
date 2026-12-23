@@ -125,7 +125,8 @@
         <thead><tr><th style="width:60px">ID</th><th>Requirement</th><th style="width:120px">Status</th></tr></thead>
         <tbody>
           <tr><td>D1–D7</td><td>Contacts CRUD with green/yellow/red freshness, Deals with Stages &amp; Forecast Categories (no probabilities), auto-update from notes, Account hub, CSV import (with Notes) &amp; CSV/Google Contacts export</td><td><span class="badge b-live">Live in Dev</span></td></tr>
-          <tr><td>D8</td><td><strong>Customer Responsiveness Scoring (1 to 5 Stars):</strong> Rate customers 1–5 stars based on response vs. lack of response to outreach so reps focus on responsive accounts (engagement rating only — never multiplied by deal dollars)</td><td><span class="badge b-launch">Launch</span></td></tr>
+          <tr><td>D8</td><td><strong>Sales Funnel Activity &amp; Responsiveness Score (1 to 5 Stars):</strong> Score every customer 1–5 based on customer activity and message responsiveness (1 = non-responsive, 5 = highly responsive) so reps spend time on responsive customers (engagement score only — never multiplied by deal dollars)</td><td><span class="badge b-launch">Launch</span></td></tr>
+          <tr><td>G12</td><td><strong>Global Devices Deployed Counter (Landing Page):</strong> Display the total number of Xense devices deployed around the world prominently on the landing/login page (Admin-configurable or synced from Now! telemetry)</td><td><span class="badge b-launch">Launch</span></td></tr>
           <tr><td>F1–F5</td><td>Shared Documents library, 6-month staleness warning, server-enforced Internal-Only / Agreement Approval / Active NDA blocks, Send-to-Customer email drafting + automatic 3-day follow-up note</td><td><span class="badge b-live">Live in Dev</span></td></tr>
           <tr><td>F6</td><td>Private App Storage for binary PDF/DOCX files with version history &amp; expiring download links</td><td><span class="badge b-launch">Launch</span></td></tr>
           <tr><td>F7–F8</td><td>Demo Device Loaner Tracker (serial/seal #, return dates) &amp; e-signature for NDAs/Loan Agreements</td><td><span class="badge b-road">Roadmap</span></td></tr>
@@ -158,7 +159,8 @@
         <div class="idea-card">
           <h4>Increase Sales Efficiencies</h4>
           <ul>
-            <li><strong>Morning Report (CTA) + 1–5 Star Responsiveness:</strong> Rank daily calls-to-action by customer responsiveness (1–5 stars based on reply vs. lack of response) so reps focus first on responsive accounts.</li>
+            <li><strong>Morning Report (CTA) + Automated 1–5 Activity Score:</strong> Rank daily calls-to-action by customer responsiveness (1–5 stars) so reps spend first-hour energy on responsive buyers.</li>
+            <li><strong>Global Devices Deployed Counter:</strong> Display worldwide Xense device deployments on the landing page (Admin-updated or Now! API synced) to reinforce credibility.</li>
             <li><strong>3-Day Collateral Follow-Up Loop:</strong> Sending a datasheet automatically queues a 3-day follow-up on the rep's Today page.</li>
             <li><strong>Stale-Account Radar:</strong> Flag open accounts quiet for 30+ (amber) or 60+ (red) days to generate instant call lists.</li>
             <li><strong>Warm-Prospect Chaining:</strong> Turn customer contract wins into warm, context-rich venue/integrator outreach.</li>
@@ -168,6 +170,16 @@
           </ul>
         </div>
       </div>
+
+      <h3>How to Automate the 1–5 Sales Funnel Activity Score (Replit Ideas)</h3>
+      <p>Keep reps out of manual scoring by deriving each customer's 1–5 star activity score automatically from real engagement signals:</p>
+      <ul>
+        <li><strong>Outbound vs. Reply Tracking:</strong> A 1-click "Customer Replied" vs. "Waiting on Reply" flag on notes (plus optional Gmail/Outlook read-only thread sync or BCC-to-EveryStone at Launch). Consecutive unanswered outreaches step the score down (3 &rarr; 2 &rarr; 1); a customer reply immediately restores momentum (4–5).</li>
+        <li><strong>Response-Time Velocity:</strong> Weight fast customer replies (under 48 hours) higher than multi-week delays so responsive buyers rise to the top of the Morning Report (CTA).</li>
+        <li><strong>Document &amp; Link Engagement:</strong> When private collateral links (overview, confidential datasheet, quote) are opened or downloaded, automatically log verified customer activity and nudge the score upward.</li>
+        <li><strong>Meeting &amp; Demo Anchoring + Time Decay:</strong> Logged live demos (<code>shown_log</code>) or active Xense loaner evaluations anchor an account at 4–5 stars, then automatically decay by 1 star after 14, 30, and 60 days of silence unless new customer activity occurs.</li>
+        <li><strong>Nightly Auto-Recalculation with Override:</strong> Recompute scores nightly from database events so the Morning Report (CTA) is always fresh at login, with an optional manual override note for offline context.</li>
+      </ul>
     </section>
 
     <section>
