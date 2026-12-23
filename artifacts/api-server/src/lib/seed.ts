@@ -1,4 +1,4 @@
-import { count } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import {
   db,
   usersTable,
@@ -22,9 +22,66 @@ import { logger } from "./logger";
 
 export const DEV_DEFAULT_PASSWORD = "salespilot-dev";
 
+async function migrateLegacyEverystoneAccounts(): Promise<void> {
+  const legacyMap = [
+    {
+      oldEmail: "admin@everystone.com",
+      email: "admin@salespilot.com",
+      displayName: "SalesPilot Admin",
+      role: "admin",
+      title: "System Administrator",
+      territory: "Company-Wide",
+    },
+    {
+      oldEmail: "sarah@everystone.com",
+      email: "steve@salespilot.com",
+      displayName: "Steve Urvik",
+      role: "member",
+      title: "Sales Team",
+      territory: "West Coast & Venues",
+    },
+    {
+      oldEmail: "marcus@everystone.com",
+      email: "randy@salespilot.com",
+      displayName: "Randy Bradshaw",
+      role: "member",
+      title: "Sales Team",
+      territory: "East Coast & Neutral Host",
+    },
+    {
+      oldEmail: "elena@everystone.com",
+      email: "yoji@salespilot.com",
+      displayName: "Yoji",
+      role: "member",
+      title: "Sales Team",
+      territory: "Carriers & Federal",
+    },
+  ];
+
+  const pw = hashPassword(DEV_DEFAULT_PASSWORD);
+  for (const row of legacyMap) {
+    const updated = await db
+      .update(usersTable)
+      .set({
+        email: row.email,
+        passwordHash: pw,
+        displayName: row.displayName,
+        role: row.role,
+        title: row.title,
+        territory: row.territory,
+      })
+      .where(eq(usersTable.email, row.oldEmail))
+      .returning({ id: usersTable.id });
+    if (updated.length > 0) {
+      logger.info({ from: row.oldEmail, to: row.email }, "Migrated legacy test account to SalesPilot");
+    }
+  }
+}
+
 export async function seedDevelopmentDatabase(): Promise<void> {
   const [{ value: userCount }] = await db.select({ value: count() }).from(usersTable);
   if (Number(userCount) > 0) {
+    await migrateLegacyEverystoneAccounts();
     return;
   }
 
