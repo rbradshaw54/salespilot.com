@@ -115,6 +115,17 @@ SalesPilot (`salespilot.com`) is a fast, light-mode, internal B2B sales workspac
 | F7 | Demo Device Loaner Tracker (serial/seal number, assigned account, ship date, return due date) | **Roadmap** | F13 |
 | F8 | E-signature integration for NDAs and Demo Device Loan Agreements | **Roadmap** | F12 |
 
+### F. Category-of-One Differentiators (X1–X6)
+
+| ID | Requirement | Status | Owner / Source |
+|---|---|---|---|
+| X1 | **The "Deal Proof Strip" (Zero-Opinion Pipeline)**: Compact 4-part proof strip on every deal combining Buyer Pulse (1–5 responsiveness + days since reply), Hardware Proof (live Xense demo unit status), Commit Gates & Close-Date Slips, and NDA Shield (active/missing) — replacing rep opinion with observable reality | **Launch / Roadmap** | Randy & Replit |
+| X2 | **"One Sentence Does Everything" (Zero-Form CRM)**: One plain-English typed or dictated sentence automatically updates contact freshness, adjusts the 1–5 responsiveness score, logs competitor field sightings, checks NDA status, drafts the collateral email, and schedules the Morning Report CTA in a single confirmation click | **Launch / Roadmap** | Randy & Replit |
+| X3 | **Hardware-to-PO Velocity Tracker**: Tie physical Xense evaluation/demo kits (serial number, site, days deployed, return due date) directly to the deal timeline and trigger Morning Report CTAs when hardware sits live without a proposal or approaches return due | **Roadmap** | Randy & Replit |
+| X4 | **Living Battlecard (Public Proof + Team Field Sightings)**: One-click promotion of rep note competitor sightings (pricing, feature gaps, buyer complaints) onto the shared Compare page alongside dated public web signals so every rep sees what competitors did *this week in the field* | **Launch / Roadmap** | Randy & Replit |
+| X5 | **"Customer Win → Warm Venue Intro" Engine**: Monitor existing customers and integrators for public contract wins (airports, hospitals, stadiums, campuses) and surface a Warm Intro Card with the verified source, known partner contact, and 2-sentence intro opener | **Roadmap** | Randy & Replit |
+| X6 | **Live Telemetry Credibility on the Front Door**: Pair the live Global Xense Devices Deployed counter on the landing/login page with crisp operator-first positioning ("Verified facts. Responsive buyers. Honest forecasts.") | **Launch** | Randy & Replit |
+
 ---
 
 ## 4. Replit's Ideas to Elevate salespilot.com
