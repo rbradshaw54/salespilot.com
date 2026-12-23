@@ -73,7 +73,7 @@ function SendFlow({ doc, onClose }: { doc: DocumentItem; onClose: () => void }) 
   const send = useSendDocument();
   const qc = useQueryClient();
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={res ? "Draft ready to copy" : `Send ${doc.name}`} description={res ? "Copy this into your own email and attach the file. EveryStone doesn't send it for you." : "We check NDA and approval rules before drafting."} wide>
+    <Modal open onOpenChange={(o) => !o && onClose()} title={res ? "Draft ready to copy" : `Send ${doc.name}`} description={res ? "Copy this into your own email and attach the file. SalesPilot doesn't send it for you." : "We check NDA and approval rules before drafting."} wide>
       {!res ? (
         <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); setBlocked(null); send.mutate({ id: doc.id, data: { accountId: Number(accountId), contactId: contactId ? Number(contactId) : null } }, {
           onSuccess: (r) => { setRes(r); qc.invalidateQueries({ queryKey: getListDocumentsQueryKey() }); }, onError: (x) => setBlocked(errMsg(x)) }); }}>

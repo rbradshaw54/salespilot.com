@@ -32,7 +32,7 @@ export default function Login() {
         <div className="pointer-events-none absolute -right-8 top-[42%] h-64 w-64 rounded-full border border-blue-400/30" />
         <div className="pointer-events-none absolute right-16 top-[52%] h-24 w-24 rounded-full bg-blue-600/30 blur-2xl" />
 
-        <div className="relative flex items-center gap-2.5"><Mark className="h-8 w-8" /><span className="text-lg font-extrabold">EveryStone</span></div>
+        <div className="relative flex items-center gap-2.5"><Mark className="h-8 w-8" /><span className="text-lg font-extrabold">SalesPilot</span></div>
 
         <div className="relative mt-10 max-w-md">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-blue-200 ring-1 ring-white/10"><Radio className="h-3.5 w-3.5" />Autonomous Systems · Xense + Now!</div>
@@ -71,13 +71,13 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="relative mt-auto pt-8 text-xs text-slate-500">Internal use only · everystone.com</div>
+        <div className="relative mt-auto pt-8 text-xs text-slate-500">Internal use only · salespilot.com</div>
       </aside>
 
       <main className="flex items-center justify-center p-5 sm:p-10">
         <div className="es-rise w-full max-w-md">
-          <div className="mb-8 flex items-center gap-2 lg:hidden"><Mark className="h-8 w-8" /><span className="text-lg font-extrabold text-slate-800">EveryStone</span></div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-slate-800">Sign in to everystone.com</h2>
+          <div className="mb-8 flex items-center gap-2 lg:hidden"><Mark className="h-8 w-8" /><span className="text-lg font-extrabold text-slate-800">SalesPilot</span></div>
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-800">Sign in to salespilot.com</h2>
           <p className="mt-1 text-sm text-slate-500">Use your work email.</p>
           <form className="mt-6 space-y-3" onSubmit={(e) => { e.preventDefault(); signIn(email, password); }}>
             <Field label="Email"><input type="email" required className="es-field" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" data-testid="input-email" /></Field>

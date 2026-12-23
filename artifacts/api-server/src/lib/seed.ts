@@ -28,7 +28,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
     return;
   }
 
-  logger.info("Seeding EveryStone development database with sample data...");
+  logger.info("Seeding SalesPilot development database with sample data...");
   const today = todayYmd();
   const pw = hashPassword(DEV_DEFAULT_PASSWORD);
 
@@ -37,7 +37,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
     .insert(usersTable)
     .values([
       {
-        email: "admin@everystone.com",
+        email: "admin@salespilot.com",
         passwordHash: pw,
         displayName: "Randy Bradshaw",
         role: "admin",
@@ -47,7 +47,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         active: true,
       },
       {
-        email: "sarah@everystone.com",
+        email: "sarah@salespilot.com",
         passwordHash: pw,
         displayName: "Sarah Chen",
         role: "member",
@@ -57,7 +57,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         active: true,
       },
       {
-        email: "marcus@everystone.com",
+        email: "marcus@salespilot.com",
         passwordHash: pw,
         displayName: "Marcus Vance",
         role: "member",
@@ -67,7 +67,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         active: true,
       },
       {
-        email: "elena@everystone.com",
+        email: "elena@salespilot.com",
         passwordHash: pw,
         displayName: "Elena Rostova",
         role: "member",

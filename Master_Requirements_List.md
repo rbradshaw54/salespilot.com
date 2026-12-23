@@ -1,6 +1,6 @@
-# EveryStone — Master Requirements List & Roadmap
+# SalesPilot — Master Requirements List & Roadmap
 
-**Domain:** everystone.com  
+**Domain:** salespilot.com  
 **Prepared for:** Autonomous Systems (Randy Bradshaw & Sales Team)  
 **Date:** December 22, 2026  
 **Environment:** Replit Development Database (Testing Only — No Production Database Provisioned)
@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-EveryStone (`everystone.com`) is a fast, light-mode, internal B2B sales workspace built for Autonomous Systems (Xense sensors & Now! monitoring software for private 5G, CBRS, DAS, and Wi-Fi). It combines the simplicity of OnlyCRM with automated public news monitoring, verified competitor intelligence, NDA-gated collateral sharing, individual Sales Professional portals, and an Admin monthly roll-up dashboard.
+SalesPilot (`salespilot.com`) is a fast, light-mode, internal B2B sales workspace built for Autonomous Systems (Xense sensors & Now! monitoring software for private 5G, CBRS, DAS, and Wi-Fi). It combines the simplicity of OnlyCRM with automated public news monitoring, verified competitor intelligence, NDA-gated collateral sharing, individual Sales Professional portals, and an Admin monthly roll-up dashboard.
 
 ### Non-Negotiable Product Principles
 1. **No probability, no weighted pipeline, no "likelihood to buy" scores.** Pipeline is reported in honest dollar totals using Forecast Categories (`Commit`, `Best Case`, `Pipeline`, `Omitted`) and process completion stages.
@@ -17,7 +17,7 @@ EveryStone (`everystone.com`) is a fast, light-mode, internal B2B sales workspac
 3. **Shared market intelligence, private account execution.** Competitor comparisons, watch lists, industry news, and sales collateral are shared across all reps; accounts, contacts, deals, and follow-ups are scoped to each rep's portal (with full Admin visibility).
 4. **No source, no fact.** Every news item, company profile, and competitor claim carries a verified source link and check date. Suggestions and readings are always clearly labeled apart from facts.
 5. **Append-only history & private notes.** Saved notes cannot be overwritten or deleted (correct with a new note). Note text is never sent to external web search — only the company's `search_query` leaves the server.
-6. **Human-in-the-loop outreach.** EveryStone drafts follow-up emails for the salesperson to review, copy, and send themselves.
+6. **Human-in-the-loop outreach.** SalesPilot drafts follow-up emails for the salesperson to review, copy, and send themselves.
 
 ---
 
@@ -38,7 +38,7 @@ EveryStone (`everystone.com`) is a fast, light-mode, internal B2B sales workspac
 
 | ID | Requirement | Status | Owner / Source |
 |---|---|---|---|
-| A1 | Dedicated Admin login and profile (`admin@everystone.com`) with full cross-rep visibility | **Live in Dev** | Randy |
+| A1 | Dedicated Admin login and profile (`admin@salespilot.com`) with full cross-rep visibility | **Live in Dev** | Randy |
 | A2 | Individual Sales Professional login and profile portal (own accounts, contacts, deals, notes, follow-ups) | **Live in Dev** | Randy |
 | A3 | Enforce 1 Admin + up to 10 active Sales Professionals (11th active rep refused with clear message) | **Live in Dev** | Randy (U1) |
 | A4 | Admin can add reps, edit territories/titles, and turn reps on or off without deleting their historical notes | **Live in Dev** | Randy (U2, U3) |
@@ -114,16 +114,16 @@ EveryStone (`everystone.com`) is a fast, light-mode, internal B2B sales workspac
 
 ---
 
-## 4. Replit's Ideas to Elevate everystone.com
+## 4. Replit's Ideas to Elevate salespilot.com
 
-### Idea Track 1: Make EveryStone Effortless to Use (Ease of Use)
+### Idea Track 1: Make SalesPilot Effortless to Use (Ease of Use)
 1. **Universal Quick-Capture Bar (`/` or `Cmd+K`)**: Let any rep press a single shortcut from anywhere in the app to drop a one-sentence note or jump straight to an account, contact, or competitor battlecard without clicking through menus.
 2. **One-Click "Copy & Open Mail App"**: Alongside copying the drafted follow-up email, offer an optional `mailto:` button that pre-fills To, Subject, and Body in Outlook/Gmail while still keeping the human 100% in control of hitting Send.
-3. **Mobile Home-Screen PWA + Voice-to-Note**: Install EveryStone on iPhone/Android home screens with a 1-tap microphone button so reps leaving a venue or airport site walk can dictate their sentence in 10 seconds before driving away.
+3. **Mobile Home-Screen PWA + Voice-to-Note**: Install SalesPilot on iPhone/Android home screens with a 1-tap microphone button so reps leaving a venue or airport site walk can dictate their sentence in 10 seconds before driving away.
 4. **Smart Competitor Pop-Up on Note Save**: Whenever a rep types a competitor name (e.g., "VIAVI" or "Infovista") in a note, surface a direct link to that competitor's Compare battlecard and "Say First" talking points right inside the confirmation card.
 5. **Zero-Friction Dev/Demo Role Switcher**: Keep a clean test-account switcher in development so Randy and stakeholders can immediately inspect the Admin Roll-Up view alongside each rep's portal without re-entering credentials.
 
-### Idea Track 2: Make EveryStone Easy to Manage (Ease of Management)
+### Idea Track 2: Make SalesPilot Easy to Manage (Ease of Management)
 1. **Admin Monthly Roll-Up & Executive Snapshot Export**: Give Randy a 1-click monthly PDF/CSV executive summary from the Admin Roll-Up page (Accounts, Open vs. Won Sales by Month, Commit vs. Best Case, Rep Activity, Stale Accounts) for board or CEO updates with Steve.
 2. **Visual Account Ownership & Enterprise Co-Owner Matrix**: Display a single Admin table where Randy can reassign any account to a new rep or toggle an Enterprise Co-Owner in two clicks, ensuring clean territory boundaries while supporting mega-deals.
 3. **Automated Collateral & Battlecard Freshness Alerts**: Flag any sales collateral or competitor fact older than 180 days on the Admin dashboard so Randy never has to manually audit whether reps are quoting outdated specs or pricing.
@@ -133,13 +133,13 @@ EveryStone (`everystone.com`) is a fast, light-mode, internal B2B sales workspac
 ### Idea Track 3: Ideas to Increase Sales Efficiencies
 1. **Morning Report (CTA) + Automated 1–5 Sales Funnel Activity Score**: Combine the daily Morning Report (CTA) with an automated 1–5 customer activity score so reps work top-down — responsive 4–5 star customers with active engagement get first-hour attention, while 1–2 star silent accounts drop to low-effort nurture.
    - **How Replit Recommends Automating the 1–5 Score (Zero Manual Data Entry):**
-     - **Outbound vs. Reply Tracking**: Add a 1-click "Customer Replied" vs. "Outbound / Waiting" flag on notes (and optional BCC-to-EveryStone or Gmail/Outlook read-only thread sync at Launch). Consecutive unanswered touches automatically step the score down (3 → 2 → 1); a customer reply immediately restores momentum (4–5).
+     - **Outbound vs. Reply Tracking**: Add a 1-click "Customer Replied" vs. "Outbound / Waiting" flag on notes (and optional BCC-to-SalesPilot or Gmail/Outlook read-only thread sync at Launch). Consecutive unanswered touches automatically step the score down (3 → 2 → 1); a customer reply immediately restores momentum (4–5).
      - **Response-Time Velocity**: Weight quick replies (under 48 hours) higher than multi-week lags so active buyers surface above slow movers.
      - **Collateral & Link Engagement**: When reps send tracked private document links (datasheets, quotes, loan agreements), opens/downloads automatically count as verified customer activity and nudge the score up.
      - **Meeting & Demo Anchoring + Time Decay**: Logged live demos (`shown_log`) or active Xense loaner evaluations anchor the account at 4–5 stars, then automatically decay by 1 star after 14, 30, and 60 days of silence unless new customer activity occurs.
      - **Nightly Auto-Score with Audit Trail**: Recompute scores nightly from real database events (notes, replies, document opens, meetings) with an optional rep override note when offline context matters.
 2. **Global Devices Deployed Counter on Landing Page**: Show a verified live counter of Xense sensors deployed worldwide (either updated by Admin or pulled automatically from the Now! monitoring API, with optional region counts) right on the landing page to establish immediate scale and trust.
-3. **Automatic 3-Day Collateral Follow-Up Loop**: Already wired in Dev — every time a rep sends a datasheet or proposal from Documents, EveryStone schedules a 3-day follow-up on their Today page automatically so warm momentum never dies.
+3. **Automatic 3-Day Collateral Follow-Up Loop**: Already wired in Dev — every time a rep sends a datasheet or proposal from Documents, SalesPilot schedules a 3-day follow-up on their Today page automatically so warm momentum never dies.
 2. **Stale-Account & Silent-Contact Radar**: Highlight high-value open accounts with zero notes in 30+ days (amber) or 60+ days (red) directly at the top of both the rep's Customers list and the Admin Roll-Up, turning neglected pipeline into immediate call lists.
 3. **Warm-Prospect Chaining**: When a customer wins a major contract (like Verizon Business winning a 24-building Navy Federal deployment), automatically surface the end-venue as a warm prospect with a pre-written "Connection" and "First Question" so reps call with context instead of cold-calling.
 4. **Pre-Call 60-Second Brief**: Add a compact "Pre-Call View" button on every Account page that condenses the last 3 notes, open deals, active NDA status, latest verified news headline, and relevant competitor talking points onto one phone-friendly screen before dialing.
@@ -152,10 +152,10 @@ EveryStone (`everystone.com`) is a fast, light-mode, internal B2B sales workspac
 
 ### Phase 1 — Development & Testing on Replit (Current — Complete in Dev)
 - Development PostgreSQL database only (no production database provisioned).
-- Full-stack `everystone.com` web app: Login, Admin Roll-Up Dashboard (monthly sales, account statuses, rep breakdown, team & ownership management), Sales Professional Portals, Today morning briefing, append-only quick notes with parser & email drafter, Customers, Contacts (CSV import/export), Deals (Forecast Categories, no probabilities), NDA-gated Documents, Shared Compare Battlecards, and Watch List.
+- Full-stack `salespilot.com` web app: Login, Admin Roll-Up Dashboard (monthly sales, account statuses, rep breakdown, team & ownership management), Sales Professional Portals, Today morning briefing, append-only quick notes with parser & email drafter, Customers, Contacts (CSV import/export), Deals (Forecast Categories, no probabilities), NDA-gated Documents, Shared Compare Battlecards, and Watch List.
 
 ### Phase 2 — Pilot & Production Readiness (2-Week Team Trial)
-- Provision production database & custom domain (`everystone.com`) when Randy is ready to go live.
+- Provision production database & custom domain (`salespilot.com`) when Randy is ready to go live.
 - Enable real overnight news scouting job with daily search-budget cap and Claude web search (using only `accounts.search_query`).
 - Connect App Storage for actual PDF/DOCX sales collateral and expiring private links.
 - Load verified production customer/deal data and validate totals against the master spreadsheet.
@@ -165,7 +165,7 @@ EveryStone (`everystone.com`) is a fast, light-mode, internal B2B sales workspac
 - Mobile PWA home-screen install + Voice-to-Note capture.
 - Demo Device Loaner Tracker + e-signature integration.
 - Competitor Win/Loss analytics + Pre-Call 60-Second Brief.
-- Optional multi-company SaaS packaging if EveryStone is later commercialized.
+- Optional multi-company SaaS packaging if SalesPilot is later commercialized.
 
 ---
 

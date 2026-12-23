@@ -37,7 +37,7 @@ export function Shell({ user, children }: { user: UserProfile; children: ReactNo
         <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-4 px-4">
           <Link href="/" className="flex shrink-0 items-center gap-2" data-testid="link-home">
             <Mark className="h-7 w-7" />
-            <div className="leading-none"><div className="text-[15px] font-extrabold tracking-tight text-slate-800">EveryStone</div><div className="text-[10px] font-medium text-slate-400">everystone.com</div></div>
+            <div className="leading-none"><div className="text-[15px] font-extrabold tracking-tight text-slate-800">SalesPilot</div><div className="text-[10px] font-medium text-slate-400">salespilot.com</div></div>
           </Link>
           <nav className="hidden flex-1 items-center gap-0.5 overflow-x-auto lg:flex">
             {items.map(([h, l]) => (

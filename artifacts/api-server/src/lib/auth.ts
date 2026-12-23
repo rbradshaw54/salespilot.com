@@ -75,7 +75,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   try {
     const token = req.cookies?.[SESSION_COOKIE];
     if (!token || typeof token !== "string") {
-      res.status(401).json({ error: "Please sign in to access EveryStone." });
+      res.status(401).json({ error: "Please sign in to access SalesPilot." });
       return;
     }
     const userId = verifyToken(token);

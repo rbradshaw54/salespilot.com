@@ -32,7 +32,7 @@ export function EmailDrawer({ noteId, onClose }: { noteId: number | null; onClos
       <SheetContent className="w-full overflow-y-auto border-slate-200 bg-[#f8fafc] sm:max-w-xl">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2 text-lg font-extrabold text-slate-800"><Mail className="h-5 w-5 text-blue-600" />Follow-up email draft</SheetTitle>
-          <SheetDescription>A draft for you to copy and send from your own inbox. EveryStone never sends email.</SheetDescription>
+          <SheetDescription>A draft for you to copy and send from your own inbox. SalesPilot never sends email.</SheetDescription>
         </SheetHeader>
         <div className="mt-5 space-y-4">
           {draft.isPending && <div className="space-y-2"><Skel className="h-5 w-2/3" /><Skel className="h-32 w-full" /></div>}

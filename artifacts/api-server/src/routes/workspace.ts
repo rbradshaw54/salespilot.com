@@ -1570,7 +1570,7 @@ router.get("/export/contacts", requireAuth, async (req, res, next) => {
       for (const c of list) {
         const acc = maps.accountMap.get(c.accountId);
         lines.push(
-          [c.name, acc?.name || "", c.title || "", c.email || "", c.phone || "", `EveryStone Status: ${c.status}`]
+          [c.name, acc?.name || "", c.title || "", c.email || "", c.phone || "", `SalesPilot Status: ${c.status}`]
             .map(escapeCsvCell)
             .join(","),
         );
@@ -1588,7 +1588,7 @@ router.get("/export/contacts", requireAuth, async (req, res, next) => {
     }
 
     res.json({
-      filename: format === "google" ? "everystone-google-contacts.csv" : "everystone-contacts.csv",
+      filename: format === "google" ? "salespilot-google-contacts.csv" : "salespilot-contacts.csv",
       csvContent: lines.join("\n"),
       rowCount: list.length,
     });
@@ -1625,7 +1625,7 @@ router.get("/export/deals", requireAuth, async (req, res, next) => {
     }
 
     res.json({
-      filename: "everystone-deals.csv",
+      filename: "salespilot-deals.csv",
       csvContent: lines.join("\n"),
       rowCount: list.length,
     });

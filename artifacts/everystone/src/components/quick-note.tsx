@@ -63,7 +63,7 @@ export function QuickNote({ big }: { big?: boolean }) {
           {parse.isPending ? "Reading…" : <>File it <ArrowRight className="h-4 w-4" /></>}
         </Btn>
       </div>
-      <p className="mt-2 text-[11px] text-slate-400">One plain sentence. EveryStone dates it and files it. You confirm before anything is saved — notes can't be edited after.</p>
+      <p className="mt-2 text-[11px] text-slate-400">One plain sentence. SalesPilot dates it and files it. You confirm before anything is saved — notes can't be edited after.</p>
 
       {draft && (
         <div className="es-rise mt-4 rounded-xl border border-blue-100 bg-blue-50/40 p-4" data-testid="panel-note-confirm">
