@@ -20,7 +20,7 @@ import { hashPassword } from "./auth";
 import { addDaysYmd, todayYmd } from "./helpers";
 import { logger } from "./logger";
 
-export const DEV_DEFAULT_PASSWORD = "everystone-dev";
+export const DEV_DEFAULT_PASSWORD = "salespilot-dev";
 
 export async function seedDevelopmentDatabase(): Promise<void> {
   const [{ value: userCount }] = await db.select({ value: count() }).from(usersTable);
