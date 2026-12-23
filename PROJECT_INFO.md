@@ -73,6 +73,7 @@ pnpm --filter @workspace/api-spec run codegen
 
 ## Requirements and operating notes
 
+- `SETUP_GUIDE.md` explains Replit setup, admin access, publishing, and GitHub sync.
 - `Master_Requirements_List.md` is the detailed requirements and roadmap source.
 - `replit.md` contains Replit-specific run instructions and architecture notes.
 - The database setup is documented as development-only; confirm the target database
