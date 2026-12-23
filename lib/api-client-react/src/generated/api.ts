@@ -1223,7 +1223,7 @@ export const getListUsersUrl = () => {
 }
 
 /**
- * @summary List team roster and seat usage
+ * @summary List team roster and seat usage (admin only)
  */
 export const listUsers = async ( options?: Parameters<typeof customFetch>[1]): Promise<TeamRosterResponse> => {
 
@@ -1269,7 +1269,7 @@ export type ListUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listUse
 export type ListUsersQueryError = ErrorType<unknown>
 
 
-/** @summary List team roster and seat usage */
+/** @summary List team roster and seat usage (admin only) */
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1280,7 +1280,7 @@ export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TErr
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary List team roster and seat usage */
+/** @summary List team roster and seat usage (admin only) */
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1291,12 +1291,12 @@ export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TErr
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary List team roster and seat usage */
+/** @summary List team roster and seat usage (admin only) */
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary List team roster and seat usage */
+/** @summary List team roster and seat usage (admin only) */
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1396,7 +1396,7 @@ export const getUpdateUserUrl = (id: number,) => {
 }
 
 /**
- * @summary Update or toggle active status of a sales professional (admin only)
+ * @summary Update a user's details, password, or active status (admin only)
  */
 export const updateUser = async (id: number,
     userUpdate: UserUpdate, options?: Parameters<typeof customFetch>[1]): Promise<UserProfile> => {
@@ -1448,7 +1448,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateUserMutationError = ErrorType<unknown>
     export type UpdateUserMutationVariables = {id: number;data: BodyType<UserUpdate>}
 
-    /** @summary Update or toggle active status of a sales professional (admin only) */
+    /** @summary Update a user's details, password, or active status (admin only) */
 export const useUpdateUser = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUser>>, TError,UpdateUserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<

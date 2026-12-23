@@ -117,7 +117,7 @@ router.patch("/auth/profile", requireAuth, async (req, res, next) => {
   }
 });
 
-router.get("/users", requireAuth, async (_req, res, next) => {
+router.get("/users", requireAuth, requireAdmin, async (_req, res, next) => {
   try {
     const users = await db.select().from(usersTable).orderBy(asc(usersTable.id));
     const activeMemberCount = users.filter((u) => u.role === "member" && u.active).length;
@@ -191,6 +191,18 @@ router.patch("/users/:id", requireAuth, requireAdmin, async (req, res, next) => 
       res.status(404).json({ error: "User not found." });
       return;
     }
+    if (parsed.data.email !== undefined) {
+      const email = parsed.data.email.trim().toLowerCase();
+      const [existing] = await db
+        .select({ id: usersTable.id })
+        .from(usersTable)
+        .where(eq(usersTable.email, email))
+        .limit(1);
+      if (existing && existing.id !== target.id) {
+        res.status(400).json({ error: "A user with that email already exists." });
+        return;
+      }
+    }
     if (target.role === "admin" && parsed.data.active === false) {
       res.status(400).json({ error: "The admin account cannot be turned off." });
       return;
@@ -209,10 +221,12 @@ router.patch("/users/:id", requireAuth, requireAdmin, async (req, res, next) => 
     }
 
     const updates: Record<string, unknown> = {};
+    if (parsed.data.email !== undefined) updates.email = parsed.data.email.trim().toLowerCase();
     if (parsed.data.displayName !== undefined) updates.displayName = parsed.data.displayName.trim();
     if (parsed.data.title !== undefined) updates.title = parsed.data.title.trim() || null;
     if (parsed.data.territory !== undefined) updates.territory = parsed.data.territory.trim() || null;
     if (parsed.data.phone !== undefined) updates.phone = parsed.data.phone.trim() || null;
+    if (parsed.data.password !== undefined) updates.passwordHash = hashPassword(parsed.data.password);
     if (parsed.data.active !== undefined) updates.active = parsed.data.active;
 
     const [updated] = await db

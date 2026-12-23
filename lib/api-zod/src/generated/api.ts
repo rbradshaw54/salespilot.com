@@ -227,7 +227,7 @@ export const UpdateMyProfileResponse = zod.object({
 
 
 /**
- * @summary List team roster and seat usage
+ * @summary List team roster and seat usage (admin only)
  */
 export const ListUsersResponse = zod.object({
   "users": zod.array(zod.object({
@@ -249,10 +249,16 @@ export const ListUsersResponse = zod.object({
 /**
  * @summary Add a sales professional (admin only, max 10 active reps)
  */
+export const createUserBodyDisplayNameMin = 1;
+
+export const createUserBodyPasswordMin = 8;
+
+
+
 export const CreateUserBody = zod.object({
-  "email": zod.string(),
-  "displayName": zod.string(),
-  "password": zod.string(),
+  "email": zod.email(),
+  "displayName": zod.string().min(createUserBodyDisplayNameMin),
+  "password": zod.string().min(createUserBodyPasswordMin),
   "title": zod.string().optional(),
   "territory": zod.string().optional(),
   "phone": zod.string().optional()
@@ -272,14 +278,22 @@ export const CreateUserResponse = zod.object({
 
 
 /**
- * @summary Update or toggle active status of a sales professional (admin only)
+ * @summary Update a user's details, password, or active status (admin only)
  */
 export const UpdateUserParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const updateUserBodyDisplayNameMin = 1;
+
+export const updateUserBodyPasswordMin = 8;
+
+
+
 export const UpdateUserBody = zod.object({
-  "displayName": zod.string().optional(),
+  "email": zod.email().optional(),
+  "displayName": zod.string().min(updateUserBodyDisplayNameMin).optional(),
+  "password": zod.string().min(updateUserBodyPasswordMin).optional(),
   "title": zod.string().optional(),
   "territory": zod.string().optional(),
   "phone": zod.string().optional(),

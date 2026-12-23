@@ -249,7 +249,7 @@ paths:
     get:
       operationId: listUsers
       tags: [admin]
-      summary: List team roster and seat usage
+      summary: List team roster and seat usage (admin only)
       responses:
         "200":
           description: Team roster
@@ -285,7 +285,7 @@ paths:
     patch:
       operationId: updateUser
       tags: [admin]
-      summary: Update or toggle active status of a sales professional (admin only)
+      summary: Update a user's details, password, or active status (admin only)
       parameters:
         - name: id
           in: path
@@ -1241,10 +1241,13 @@ components:
       properties:
         email:
           type: string
+          format: email
         displayName:
           type: string
+          minLength: 1
         password:
           type: string
+          minLength: 8
         title:
           type: string
         territory:
@@ -1255,8 +1258,15 @@ components:
     UserUpdate:
       type: object
       properties:
+        email:
+          type: string
+          format: email
         displayName:
           type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 8
         title:
           type: string
         territory:

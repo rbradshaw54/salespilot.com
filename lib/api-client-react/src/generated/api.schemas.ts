@@ -140,7 +140,9 @@ export interface ProfileUpdate {
 
 export interface UserInput {
   email: string;
+  /** @minLength 1 */
   displayName: string;
+  /** @minLength 8 */
   password: string;
   title?: string;
   territory?: string;
@@ -148,7 +150,11 @@ export interface UserInput {
 }
 
 export interface UserUpdate {
+  email?: string;
+  /** @minLength 1 */
   displayName?: string;
+  /** @minLength 8 */
+  password?: string;
   title?: string;
   territory?: string;
   phone?: string;

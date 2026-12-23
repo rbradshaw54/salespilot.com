@@ -15,9 +15,11 @@ import {
   getGetSystemSettingsQueryKey,
   getGetPublicStatsQueryKey,
   getGetTodayBriefingQueryKey,
+  getGetCurrentUserQueryKey,
+  type UserProfile,
 } from "@workspace/api-client-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { BarChart3, Users2, Lock, UserPlus, Layers, Building2, Globe2, Radar, CheckCircle2, ShieldAlert } from "lucide-react";
+import { BarChart3, Users2, Lock, UserPlus, UserRoundPen, Layers, Building2, Globe2, Radar, CheckCircle2, ShieldAlert } from "lucide-react";
 import { PageHeader, Panel, Stat, ErrorBox, Skel, Pill, Dot, Btn, Modal, Field, PasswordInput } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
 import { money, compactMoney, ago, dateTime, toneFor, errMsg } from "@/lib/fmt";
@@ -31,11 +33,17 @@ export default function Admin() {
   const updAcct = useUpdateAccount();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const [addOpen, setAddOpen] = useState(false);
+  const [userDialog, setUserDialog] = useState<
+    { mode: "create" } | { mode: "edit"; user: UserProfile } | null
+  >(null);
   const r = q.data;
   const s = r?.summary;
   const reps = users.data?.users ?? [];
-  const refresh = () => { qc.invalidateQueries({ queryKey: getGetAdminRollupQueryKey() }); qc.invalidateQueries({ queryKey: getListUsersQueryKey() }); };
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: getGetAdminRollupQueryKey() });
+    qc.invalidateQueries({ queryKey: getListUsersQueryKey() });
+    qc.invalidateQueries({ queryKey: getGetCurrentUserQueryKey() });
+  };
   const reassign = (id: number, field: "ownerId" | "coOwnerId", v: string) => updAcct.mutate({ id, data: { [field]: v ? Number(v) : null, ...(field === "coOwnerId" ? { isEnterpriseShared: !!v } : {}) } }, {
     onSuccess: () => { toast({ title: "Reassigned" }); refresh(); }, onError: (e) => toast({ title: "Not reassigned", description: errMsg(e), variant: "destructive" }) });
 
@@ -163,18 +171,27 @@ export default function Admin() {
         )}
       </Panel>
 
-      <Panel title="Team" icon={<Users2 className="h-4 w-4" />} right={<div className="flex items-center gap-3"><span className="text-xs text-slate-500" data-testid="text-seat-usage"><b className="es-num text-slate-800">{users.data?.activeMemberCount ?? "–"} / {users.data?.userLimit ?? 10}</b> active sales reps</span><Btn size="sm" onClick={() => setAddOpen(true)} disabled={!!users.data && users.data.activeMemberCount >= users.data.userLimit} data-testid="button-add-rep"><UserPlus className="h-3.5 w-3.5" />Add rep</Btn></div>} pad={false}>
+      <Panel title="Team" icon={<Users2 className="h-4 w-4" />} right={<div className="flex items-center gap-3"><span className="text-xs text-slate-500" data-testid="text-seat-usage"><b className="es-num text-slate-800">{users.data?.activeMemberCount ?? "–"} / {users.data?.userLimit ?? 10}</b> active sales reps</span><Btn size="sm" onClick={() => setUserDialog({ mode: "create" })} disabled={!!users.data && users.data.activeMemberCount >= users.data.userLimit} data-testid="button-add-rep"><UserPlus className="h-3.5 w-3.5" />Add rep</Btn></div>} pad={false}>
         {users.data && <div className="h-1 bg-slate-100"><div className="h-full bg-blue-600 transition-all" style={{ width: `${Math.min(100, (users.data.activeMemberCount / users.data.userLimit) * 100)}%` }} /></div>}
         {users.isLoading ? <div className="p-4"><Skel className="h-32" /></div> : (
           <ul className="divide-y divide-slate-100">{reps.map((u) => (
             <li key={u.id} className="flex flex-wrap items-center gap-3 px-4 py-3" data-testid={`row-user-${u.id}`}>
               <div className="min-w-0 flex-1"><div className="flex items-center gap-2 text-sm font-bold text-slate-800">{u.displayName}{u.role === "admin" && <Pill tone="blue">Admin</Pill>}{!u.active && <Pill tone="slate">Inactive</Pill>}</div><div className="text-xs text-slate-500">{u.email} · {u.title ?? "—"} · {u.territory ?? "—"}</div></div>
-              {u.role !== "admin" && <Btn size="sm" variant={u.active ? "outline" : "soft"} disabled={updUser.isPending} onClick={() => updUser.mutate({ id: u.id, data: { active: !u.active } }, { onSuccess: () => { toast({ title: u.active ? "Deactivated" : "Reactivated" }); refresh(); }, onError: (e) => toast({ title: "Not changed", description: errMsg(e), variant: "destructive" }) })} data-testid={`button-toggle-active-${u.id}`}>{u.active ? "Deactivate" : "Reactivate"}</Btn>}
+              <div className="flex items-center gap-2">
+                <Btn size="sm" variant="outline" onClick={() => setUserDialog({ mode: "edit", user: u })} data-testid={`button-edit-user-${u.id}`}><UserRoundPen className="h-3.5 w-3.5" />Edit</Btn>
+                {u.role !== "admin" && <Btn size="sm" variant={u.active ? "outline" : "soft"} disabled={updUser.isPending} onClick={() => updUser.mutate({ id: u.id, data: { active: !u.active } }, { onSuccess: () => { toast({ title: u.active ? "Deactivated" : "Reactivated" }); refresh(); }, onError: (e) => toast({ title: "Not changed", description: errMsg(e), variant: "destructive" }) })} data-testid={`button-toggle-active-${u.id}`}>{u.active ? "Deactivate" : "Reactivate"}</Btn>}
+              </div>
             </li>))}</ul>
         )}
       </Panel>
       <AdminOperationsPanels />
-      <AddRep open={addOpen} onOpenChange={setAddOpen} onDone={refresh} />
+      <UserEditor
+        key={userDialog?.mode === "edit" ? `edit-${userDialog.user.id}` : "create-user"}
+        open={userDialog !== null}
+        user={userDialog?.mode === "edit" ? userDialog.user : null}
+        onOpenChange={(open) => { if (!open) setUserDialog(null); }}
+        onDone={refresh}
+      />
     </div>
   );
 }
@@ -308,23 +325,84 @@ function AdminOperationsPanels() {
   );
 }
 
-function AddRep({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void }) {
+function UserEditor({ open, onOpenChange, onDone, user }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void; user: UserProfile | null }) {
   const blank = { email: "", displayName: "", password: "", title: "", territory: "", phone: "" };
   const [f, setF] = useState(blank);
   const create = useCreateUser();
+  const update = useUpdateUser();
   const { toast } = useToast();
-  const s = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+  const isEditing = user !== null;
+  const pending = isEditing ? update.isPending : create.isPending;
+
+  useEffect(() => {
+    if (!open) return;
+    setF(user
+      ? { email: user.email, displayName: user.displayName, password: "", title: user.title ?? "", territory: user.territory ?? "", phone: user.phone ?? "" }
+      : blank);
+  }, [open, user]);
+
+  const s = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setF((current) => ({ ...current, [k]: e.target.value }));
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const profile = {
+      email: f.email.trim().toLowerCase(),
+      displayName: f.displayName.trim(),
+      title: f.title,
+      territory: f.territory,
+      phone: f.phone,
+    };
+    const onSuccess = () => {
+      toast({ title: isEditing ? "User account updated" : `${f.displayName} added` });
+      onOpenChange(false);
+      onDone();
+    };
+    const onError = (x: unknown) => toast({
+      title: isEditing ? "Not updated" : "Not added",
+      description: errMsg(x),
+      variant: "destructive",
+    });
+
+    if (user) {
+      update.mutate({
+        id: user.id,
+        data: { ...profile, ...(f.password ? { password: f.password } : {}) },
+      }, { onSuccess, onError });
+      return;
+    }
+    create.mutate({
+      data: {
+        ...profile,
+        password: f.password,
+        title: f.title || undefined,
+        territory: f.territory || undefined,
+        phone: f.phone || undefined,
+      },
+    }, { onSuccess, onError });
+  };
+
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Add a sales professional" description="Up to 10 active sales reps.">
-      <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); create.mutate({ data: { ...f, title: f.title || undefined, territory: f.territory || undefined, phone: f.phone || undefined } }, {
-        onSuccess: () => { toast({ title: `${f.displayName} added` }); setF(blank); onOpenChange(false); onDone(); }, onError: (x) => toast({ title: "Not added", description: errMsg(x), variant: "destructive" }) }); }}>
-        <Field label="Name"><input required className="es-field" value={f.displayName} onChange={s("displayName")} data-testid="input-rep-name" /></Field>
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={isEditing ? "Edit user account" : "Add a sales professional"}
+      description={isEditing ? "Update login details and team information. Leave the password blank to keep it unchanged." : "Create a SalesPilot login. Passwords must be at least 8 characters."}
+    >
+      <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>
+        <Field label="Name"><input required minLength={1} className="es-field" value={f.displayName} onChange={s("displayName")} data-testid="input-rep-name" /></Field>
         <Field label="Email"><input required type="email" className="es-field" value={f.email} onChange={s("email")} data-testid="input-rep-email" /></Field>
-        <Field label="Temporary password"><PasswordInput required value={f.password} onChange={s("password")} data-testid="input-rep-password" /></Field>
+        <Field label={isEditing ? "New password (optional)" : "Temporary password"}>
+          <PasswordInput required={!isEditing} minLength={8} value={f.password} onChange={s("password")} data-testid="input-rep-password" />
+        </Field>
         <Field label="Title"><input className="es-field" value={f.title} onChange={s("title")} data-testid="input-rep-title" /></Field>
         <Field label="Territory"><input className="es-field" value={f.territory} onChange={s("territory")} data-testid="input-rep-territory" /></Field>
         <Field label="Phone"><input className="es-field" value={f.phone} onChange={s("phone")} data-testid="input-rep-phone" /></Field>
-        <div className="flex justify-end gap-2 sm:col-span-2"><Btn type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Btn><Btn type="submit" disabled={create.isPending} data-testid="button-submit-rep">Add rep</Btn></div>
+        <div className="flex justify-end gap-2 sm:col-span-2">
+          <Btn type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Btn>
+          <Btn type="submit" disabled={pending} data-testid="button-submit-rep">{pending ? "Saving…" : isEditing ? "Save changes" : "Add rep"}</Btn>
+        </div>
       </form>
     </Modal>
   );
