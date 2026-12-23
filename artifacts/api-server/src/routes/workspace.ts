@@ -34,8 +34,10 @@ import {
   SendDocumentBody,
   UpsertComparisonFactBody,
   ImportContactsCsvBody,
+  PromoteCompetitorSightingBody,
 } from "@workspace/api-zod";
 import { requireAuth, requireAdmin, type AuthedUser } from "../lib/auth";
+import { runWatchListSignalScan, lookupPublicContactWorkBio } from "../lib/scouting";
 import {
   todayYmd,
   addDaysYmd,
@@ -204,6 +206,7 @@ function serializeContact(
     status: c.status,
     bio: c.bio,
     bioSourceUrl: c.bioSourceUrl,
+    bioCheckedOn: c.bioCheckedOn,
     googleExport: c.googleExport,
     lastContactedAt: c.lastContactedAt,
     daysSinceContact: days,
@@ -251,6 +254,24 @@ function serializeDeal(
     nextStep: latestNext?.nextStep ?? null,
     nextStepDue: latestNext?.nextStepDue ?? null,
     nextStepOverdue,
+    hardwareStatus: d.hardwareStatus,
+    hardwareNote: d.hardwareNote,
+    budgetConfirmed: d.budgetConfirmed,
+    demoCompleted: d.demoCompleted,
+    quoteReviewed: d.quoteReviewed,
+    poTimelineConfirmed: d.poTimelineConfirmed,
+    commitGatesMet:
+      Number(Boolean(d.budgetConfirmed)) +
+      Number(Boolean(d.demoCompleted)) +
+      Number(Boolean(d.quoteReviewed)) +
+      Number(Boolean(d.poTimelineConfirmed)),
+    closeDateSlipCount: d.closeDateSlipCount,
+    closeDateSlipDays: d.closeDateSlipDays,
+    stageDwellDays: Math.max(0, daysBetween(d.stageEnteredAt.toISOString().slice(0, 10), maps.today) ?? 0),
+    blockerNote: d.blockerNote,
+    accountResponsivenessScore: acc?.responsivenessScore ?? 3,
+    daysSinceCustomerReply: daysBetween(acc?.lastCustomerReplyAt ?? null, maps.today),
+    accountHasNda: maps.activeNdaAccountIds.has(d.accountId),
   };
 }
 
@@ -662,7 +683,7 @@ router.post("/notes/parse", requireAuth, async (req, res, next) => {
       res.status(400).json({ error: "Please enter a note sentence." });
       return;
     }
-    const maps = await buildSharedMaps();
+    const [maps, docs] = await Promise.all([buildSharedMaps(), db.select().from(documentsTable)]);
     const accessibleAccounts = maps.accounts.filter((a) => canAccessAccount(req.user!, a));
     const result = parsePlainEnglishNote(
       parsed.data.rawText.trim(),
@@ -674,6 +695,14 @@ router.post("/notes/parse", requireAuth, async (req, res, next) => {
         name: d.name,
         outcome: maps.stageMap.get(d.stageId)?.outcome ?? null,
       })),
+      docs.map((doc) => ({
+        id: doc.id,
+        name: doc.name,
+        category: doc.category,
+        ndaRequired: doc.ndaRequired,
+        internalOnly: doc.internalOnly,
+      })),
+      maps.activeNdaAccountIds,
     );
     res.json(result);
   } catch (err) {
@@ -721,6 +750,54 @@ router.post("/notes", requireAuth, async (req, res, next) => {
         .where(eq(dealsTable.id, parsed.data.dealId));
     }
 
+    // X2: Automatically update account 1-5 customer responsiveness score based on interactionType
+    const interactionType = parsed.data.interactionType || "customer_replied";
+    const [accRow] = await db
+      .select()
+      .from(accountsTable)
+      .where(eq(accountsTable.id, parsed.data.accountId))
+      .limit(1);
+    if (accRow) {
+      let nextScore = accRow.responsivenessScore;
+      let nextUnanswered = accRow.unansweredTouches;
+      let nextReplyAt = accRow.lastCustomerReplyAt;
+
+      if (interactionType === "meeting_demo") {
+        nextScore = 5;
+        nextUnanswered = 0;
+        nextReplyAt = happenedOn;
+      } else if (interactionType === "customer_replied") {
+        nextScore = Math.min(5, Math.max(4, accRow.responsivenessScore + 1));
+        nextUnanswered = 0;
+        nextReplyAt = happenedOn;
+      } else if (interactionType === "outbound_waiting") {
+        nextUnanswered = accRow.unansweredTouches + 1;
+        nextScore = Math.max(1, accRow.responsivenessScore - 1);
+      }
+
+      await db
+        .update(accountsTable)
+        .set({
+          responsivenessScore: nextScore,
+          unansweredTouches: nextUnanswered,
+          lastCustomerReplyAt: nextReplyAt,
+          updatedAt: new Date(),
+        })
+        .where(eq(accountsTable.id, accRow.id));
+    }
+
+    // X2 + X4: Optional 1-click promotion of a competitor field sighting to Compare battlecard
+    if (parsed.data.promoteCompetitorSighting && parsed.data.mentionedCompetitorId) {
+      await db.insert(comparisonPointsTable).values({
+        accountId: parsed.data.mentionedCompetitorId,
+        side: "say_first",
+        point: `Field sighting (${happenedOn} · ${req.user!.displayName}): ${parsed.data.rawText.trim()}`,
+        whatToSay: "Verified rep field observation — confirm context before quoting externally.",
+        confirmFirst: true,
+        position: 0,
+      });
+    }
+
     const [created] = await db
       .insert(notesTable)
       .values({
@@ -729,6 +806,7 @@ router.post("/notes", requireAuth, async (req, res, next) => {
         contactId,
         authorId: req.user!.id,
         rawText: parsed.data.rawText.trim(),
+        interactionType,
         happenedOn,
         nextStep: parsed.data.nextStep?.trim() || null,
         nextStepDue: parsed.data.nextStepDue || null,
@@ -1012,6 +1090,13 @@ router.post("/deals", requireAuth, async (req, res, next) => {
         amount: String(parsed.data.amount ?? 0),
         closingDate: parsed.data.closingDate || null,
         closedAt: stage?.outcome ? todayYmd() : null,
+        hardwareStatus: parsed.data.hardwareStatus || "None",
+        hardwareNote: parsed.data.hardwareNote?.trim() || null,
+        budgetConfirmed: Boolean(parsed.data.budgetConfirmed),
+        demoCompleted: Boolean(parsed.data.demoCompleted),
+        quoteReviewed: Boolean(parsed.data.quoteReviewed),
+        poTimelineConfirmed: Boolean(parsed.data.poTimelineConfirmed),
+        blockerNote: parsed.data.blockerNote?.trim() || null,
       })
       .returning();
 
@@ -1030,16 +1115,40 @@ router.patch("/deals/:id", requireAuth, async (req, res, next) => {
       res.status(400).json({ error: "Invalid deal update." });
       return;
     }
+    const [existing] = await db.select().from(dealsTable).where(eq(dealsTable.id, id)).limit(1);
+    if (!existing) {
+      res.status(404).json({ error: "Deal not found." });
+      return;
+    }
+
     const updates: Record<string, unknown> = { updatedAt: new Date() };
     if (parsed.data.name !== undefined) updates.name = parsed.data.name.trim();
     if (parsed.data.description !== undefined) updates.description = parsed.data.description.trim() || null;
     if (parsed.data.contactId !== undefined) updates.contactId = parsed.data.contactId;
     if (parsed.data.forecastCategory !== undefined) updates.forecastCategory = parsed.data.forecastCategory;
     if (parsed.data.amount !== undefined) updates.amount = String(parsed.data.amount);
-    if (parsed.data.closingDate !== undefined) updates.closingDate = parsed.data.closingDate;
     if (parsed.data.reasonForLoss !== undefined) updates.reasonForLoss = parsed.data.reasonForLoss;
+    if (parsed.data.hardwareStatus !== undefined) updates.hardwareStatus = parsed.data.hardwareStatus;
+    if (parsed.data.hardwareNote !== undefined) updates.hardwareNote = parsed.data.hardwareNote?.trim() || null;
+    if (parsed.data.budgetConfirmed !== undefined) updates.budgetConfirmed = parsed.data.budgetConfirmed;
+    if (parsed.data.demoCompleted !== undefined) updates.demoCompleted = parsed.data.demoCompleted;
+    if (parsed.data.quoteReviewed !== undefined) updates.quoteReviewed = parsed.data.quoteReviewed;
+    if (parsed.data.poTimelineConfirmed !== undefined) updates.poTimelineConfirmed = parsed.data.poTimelineConfirmed;
+    if (parsed.data.blockerNote !== undefined) updates.blockerNote = parsed.data.blockerNote?.trim() || null;
 
-    if (parsed.data.stageId !== undefined) {
+    // X1: Automatic close-date slip tracking whenever closingDate is pushed later
+    if (parsed.data.closingDate !== undefined) {
+      updates.closingDate = parsed.data.closingDate;
+      if (existing.closingDate && parsed.data.closingDate && parsed.data.closingDate > existing.closingDate) {
+        const delta = daysBetween(existing.closingDate, parsed.data.closingDate) ?? 0;
+        if (delta > 0) {
+          updates.closeDateSlipCount = existing.closeDateSlipCount + 1;
+          updates.closeDateSlipDays = existing.closeDateSlipDays + delta;
+        }
+      }
+    }
+
+    if (parsed.data.stageId !== undefined && parsed.data.stageId !== existing.stageId) {
       updates.stageId = parsed.data.stageId;
       updates.stageEnteredAt = new Date();
       const [stage] = await db.select().from(stagesTable).where(eq(stagesTable.id, parsed.data.stageId)).limit(1);
@@ -1047,10 +1156,6 @@ router.patch("/deals/:id", requireAuth, async (req, res, next) => {
     }
 
     const [updated] = await db.update(dealsTable).set(updates).where(eq(dealsTable.id, id)).returning();
-    if (!updated) {
-      res.status(404).json({ error: "Deal not found." });
-      return;
-    }
     const maps = await buildSharedMaps();
     res.json(serializeDeal(updated, maps));
   } catch (err) {
@@ -1629,6 +1734,59 @@ router.get("/export/deals", requireAuth, async (req, res, next) => {
       csvContent: lines.join("\n"),
       rowCount: list.length,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// W11: Daily watch-list signal scan (Patent, Hiring, Website changes) respecting daily budget cap
+router.post("/watch/scan", requireAuth, async (_req, res, next) => {
+  try {
+    const result = await runWatchListSignalScan("manual");
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// W10: Public work-only bio lookup for a contact with verified source URL & check date
+router.post("/contacts/:id/work-bio", requireAuth, async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const result = await lookupPublicContactWorkBio(id);
+    if (!result) {
+      res.status(404).json({ error: "Contact not found." });
+      return;
+    }
+    const maps = await buildSharedMaps();
+    res.json({
+      found: result.found,
+      message: result.message,
+      contact: serializeContact(result.contact, maps),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// X2 + X4: Promote a rep field sighting of a competitor onto the shared Compare battlecard
+router.post("/compare/sightings", requireAuth, async (req, res, next) => {
+  try {
+    const parsed = PromoteCompetitorSightingBody.safeParse(req.body);
+    if (!parsed.success || !parsed.data.sightingText.trim()) {
+      res.status(400).json({ error: "Competitor and sighting text are required." });
+      return;
+    }
+    const today = todayYmd();
+    await db.insert(comparisonPointsTable).values({
+      accountId: parsed.data.accountId,
+      side: "say_first",
+      point: `Field sighting (${today} · ${req.user!.displayName}): ${parsed.data.sightingText.trim()}`,
+      whatToSay: parsed.data.sourceContext?.trim() || "Verified rep field observation from customer conversation.",
+      confirmFirst: true,
+      position: 0,
+    });
+    res.status(201).json({ ok: true, message: "Field sighting added to shared Compare battlecard." });
   } catch (err) {
     next(err);
   }

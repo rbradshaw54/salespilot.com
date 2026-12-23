@@ -47,6 +47,9 @@ export const accountsTable = pgTable("accounts", {
   aboutSourceUrl: text("about_source_url"),
   aboutCheckedOn: date("about_checked_on"),
   watched: boolean("watched").notNull().default(false),
+  responsivenessScore: integer("responsiveness_score").notNull().default(3), // 1-5 customer activity & responsiveness score (NEVER a deal probability)
+  lastCustomerReplyAt: date("last_customer_reply_at"),
+  unansweredTouches: integer("unanswered_touches").notNull().default(0),
   suggestedBecause: text("suggested_because"),
   dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -66,6 +69,7 @@ export const contactsTable = pgTable("contacts", {
   status: text("status").notNull().default("Lead"), // 'Lead' | 'Contact' | 'Customer' | 'Lost'
   bio: text("bio"),
   bioSourceUrl: text("bio_source_url"),
+  bioCheckedOn: date("bio_checked_on"),
   googleExport: boolean("google_export").notNull().default(true),
   lastContactedAt: date("last_contacted_at"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -90,6 +94,15 @@ export const dealsTable = pgTable("deals", {
   closingDate: date("closing_date"),
   closedAt: date("closed_at"),
   reasonForLoss: text("reason_for_loss"),
+  hardwareStatus: text("hardware_status").notNull().default("None"), // 'None' | 'Scheduled' | 'Live on Site' | 'Returned'
+  hardwareNote: text("hardware_note"),
+  budgetConfirmed: boolean("budget_confirmed").notNull().default(false),
+  demoCompleted: boolean("demo_completed").notNull().default(false),
+  quoteReviewed: boolean("quote_reviewed").notNull().default(false),
+  poTimelineConfirmed: boolean("po_timeline_confirmed").notNull().default(false),
+  closeDateSlipCount: integer("close_date_slip_count").notNull().default(0),
+  closeDateSlipDays: integer("close_date_slip_days").notNull().default(0),
+  blockerNote: text("blocker_note"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -103,6 +116,7 @@ export const notesTable = pgTable("notes", {
   contactId: integer("contact_id").references(() => contactsTable.id, { onDelete: "set null" }),
   authorId: integer("author_id").references(() => usersTable.id, { onDelete: "set null" }),
   rawText: text("raw_text").notNull(),
+  interactionType: text("interaction_type").notNull().default("customer_replied"), // 'customer_replied' | 'outbound_waiting' | 'meeting_demo'
   happenedOn: date("happened_on").notNull(),
   nextStep: text("next_step"),
   nextStepDue: date("next_step_due"),
@@ -227,4 +241,16 @@ export const comparisonPointsTable = pgTable("comparison_points", {
   whatToSay: text("what_to_say"),
   confirmFirst: boolean("confirm_first").notNull().default(false),
   position: integer("position").notNull().default(0),
+});
+
+export const systemSettingsTable = pgTable("system_settings", {
+  id: serial("id").primaryKey(),
+  key: text("key").notNull().unique().default("default"),
+  globalDevicesDeployed: integer("global_devices_deployed").notNull().default(14820),
+  globalDevicesLabel: text("global_devices_label").notNull().default("Xense sensors deployed worldwide"),
+  globalDevicesRegions: text("global_devices_regions").notNull().default("North America · EMEA · APAC"),
+  dailySearchBudget: integer("daily_search_budget").notNull().default(40),
+  overnightScoutEnabled: boolean("overnight_scout_enabled").notNull().default(true),
+  overnightScoutHourUtc: integer("overnight_scout_hour_utc").notNull().default(11),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

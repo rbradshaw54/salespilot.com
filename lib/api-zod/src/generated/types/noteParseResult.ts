@@ -28,4 +28,11 @@ export interface NoteParseResult {
   mentionedCompetitorId?: number | null;
   /** @nullable */
   mentionedCompetitorName?: string | null;
+  interactionType?: string;
+  /** @nullable */
+  requestedDocumentId?: number | null;
+  /** @nullable */
+  requestedDocumentName?: string | null;
+  accountHasNda?: boolean;
+  ndaRequired?: boolean;
 }

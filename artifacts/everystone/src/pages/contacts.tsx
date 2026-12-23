@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useListContacts, useCreateContact, useUpdateContact, useDeleteContact, useListAccounts, useImportContactsCsv, useExportContactsCsv,
+  useListContacts, useCreateContact, useUpdateContact, useDeleteContact, useListAccounts, useImportContactsCsv, useExportContactsCsv, useRefreshContactWorkBio,
   getListContactsQueryKey, getExportContactsCsvQueryKey, type ContactItem,
 } from "@workspace/api-client-react";
-import { Plus, Search, Upload, Download, Pencil, Trash2, UsersRound } from "lucide-react";
+import { Plus, Search, Upload, Download, Pencil, Trash2, UsersRound, Globe2, ExternalLink } from "lucide-react";
 import { PageHeader, Btn, Seg, Empty, ErrorBox, SkelRows, Pill, Dot, Modal, Field } from "@/components/kit";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { toneFor, errMsg, downloadText } from "@/lib/fmt";
+import { toneFor, day, errMsg, downloadText } from "@/lib/fmt";
 
 const STATUSES = ["Lead", "Contact", "Customer", "Lost"];
 const fresh = (c: ContactItem) => c.daysSinceContact == null ? "red" : c.daysSinceContact <= 30 ? "green" : c.daysSinceContact <= 90 ? "yellow" : "red";
@@ -24,8 +24,28 @@ export default function Contacts() {
   const params = { ...(status ? { status } : {}), ...(search ? { search } : {}) };
   const q = useListContacts(params, { query: { queryKey: getListContactsQueryKey(params) } });
   const remove = useDeleteContact();
+  const refreshBio = useRefreshContactWorkBio();
+  const [bioLoadingId, setBioLoadingId] = useState<number | null>(null);
   const qc = useQueryClient();
   const { toast } = useToast();
+
+  const lookupWorkBio = (c: ContactItem) => {
+    setBioLoadingId(c.id);
+    refreshBio.mutate(
+      { id: c.id },
+      {
+        onSuccess: (res) => {
+          toast({ title: res.found ? `Work bio updated for ${c.name}` : `No public work bio found for ${c.name}`, description: res.message });
+          qc.invalidateQueries({ queryKey: getListContactsQueryKey() });
+          setBioLoadingId(null);
+        },
+        onError: (e) => {
+          toast({ title: "Work bio check failed", description: errMsg(e), variant: "destructive" });
+          setBioLoadingId(null);
+        },
+      },
+    );
+  };
   const exp = useExportContactsCsv(exportFmt ? { format: exportFmt } : undefined, { query: { enabled: !!exportFmt, queryKey: getExportContactsCsvQueryKey(exportFmt ? { format: exportFmt } : undefined), staleTime: 0, gcTime: 0 } });
   const expData = exp.data;
   useEffect(() => {
@@ -58,10 +78,27 @@ export default function Contacts() {
                   <div className="truncate text-xs text-slate-500">{c.title ?? "—"} · <Link href={`/customers/${c.accountId}`} className="font-semibold text-blue-600 hover:underline">{c.accountName}</Link></div>
                   <div className="mt-1 truncate text-xs text-slate-500">{[c.email, c.phone].filter(Boolean).join(" · ") || "No email or phone"}</div>
                   <div className="mt-1 text-[11px] text-slate-400">{c.daysSinceContact != null ? `Last contact ${c.daysSinceContact}d ago` : "Never contacted"}{c.ownerName ? ` · ${c.ownerName}` : ""}</div>
+                  {c.bio && (
+                    <div className="mt-2 rounded-lg bg-slate-50 px-2.5 py-2 text-[11px] leading-relaxed text-slate-600">
+                      <div>{c.bio}</div>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-slate-400">
+                        <span>Public work info only</span>
+                        {c.bioCheckedOn && <span>· checked {day(c.bioCheckedOn)}</span>}
+                        {c.bioSourceUrl && (
+                          <a href={c.bioSourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-blue-600 hover:underline">
+                            Source <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <Pill tone={toneFor(c.status)}>{c.status}</Pill>
               </div>
               <div className="mt-2 flex justify-end gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+                <Btn size="sm" variant="ghost" disabled={bioLoadingId === c.id} onClick={() => lookupWorkBio(c)} data-testid={`button-work-bio-${c.id}`}>
+                  <Globe2 className="h-3.5 w-3.5" />{bioLoadingId === c.id ? "Checking…" : "Work bio"}
+                </Btn>
                 <Btn size="sm" variant="ghost" onClick={() => setEdit(c)} data-testid={`button-edit-contact-${c.id}`}><Pencil className="h-3.5 w-3.5" />Edit</Btn>
                 <Btn size="sm" variant="ghost" className="text-rose-600 hover:bg-rose-50" onClick={() => setDel(c)} data-testid={`button-delete-contact-${c.id}`}><Trash2 className="h-3.5 w-3.5" />Delete</Btn>
               </div>

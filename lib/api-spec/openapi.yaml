@@ -47,6 +47,113 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
 
+  /public/stats:
+    get:
+      operationId: getPublicStats
+      tags: [health]
+      summary: Public landing-page stats including Global Xense Devices Deployed counter
+      responses:
+        "200":
+          description: Public stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicStats"
+
+  /admin/settings:
+    get:
+      operationId: getSystemSettings
+      tags: [admin]
+      summary: Get system settings (Global Devices Deployed, daily search budget, overnight schedule)
+      responses:
+        "200":
+          description: System settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemSettings"
+    patch:
+      operationId: updateSystemSettings
+      tags: [admin]
+      summary: Update system settings (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SystemSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemSettings"
+
+  /admin/news/run-overnight:
+    post:
+      operationId: runOvernightScout
+      tags: [news]
+      summary: Run overnight news scouting job respecting daily search budget cap (uses only search_query)
+      responses:
+        "200":
+          description: Scout run result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoutRunResult"
+
+  /watch/scan:
+    post:
+      operationId: runWatchListScan
+      tags: [news]
+      summary: Run watch-list scan across patent filings, hiring, website changes, and product news
+      responses:
+        "200":
+          description: Watch scan result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoutRunResult"
+
+  /contacts/{id}/work-bio:
+    post:
+      operationId: refreshContactWorkBio
+      tags: [contacts]
+      summary: Look up public work-only bio for a contact with verified source URL and check date
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated contact with verified work bio or plain not-found message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactWorkBioResult"
+
+  /compare/sightings:
+    post:
+      operationId: promoteCompetitorSighting
+      tags: [compare]
+      summary: Promote a rep field sighting of a competitor onto the shared Compare battlecard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompetitorSightingInput"
+      responses:
+        "201":
+          description: Sighting promoted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResponse"
+
   /auth/demo-accounts:
     get:
       operationId: listDemoAccounts
@@ -958,6 +1065,99 @@ components:
         status:
           type: string
 
+    PublicStats:
+      type: object
+      required: [globalDevicesDeployed, globalDevicesLabel, globalDevicesRegions, updatedAt]
+      properties:
+        globalDevicesDeployed:
+          type: integer
+        globalDevicesLabel:
+          type: string
+        globalDevicesRegions:
+          type: string
+        updatedAt:
+          type: string
+
+    SystemSettings:
+      type: object
+      required: [globalDevicesDeployed, globalDevicesLabel, globalDevicesRegions, dailySearchBudget, searchesUsedToday, overnightScoutEnabled, overnightScoutHourUtc, updatedAt]
+      properties:
+        globalDevicesDeployed:
+          type: integer
+        globalDevicesLabel:
+          type: string
+        globalDevicesRegions:
+          type: string
+        dailySearchBudget:
+          type: integer
+        searchesUsedToday:
+          type: integer
+        overnightScoutEnabled:
+          type: boolean
+        overnightScoutHourUtc:
+          type: integer
+        lastRunAt:
+          type: ["string", "null"]
+        lastRunStatus:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+
+    SystemSettingsUpdate:
+      type: object
+      properties:
+        globalDevicesDeployed:
+          type: integer
+        globalDevicesLabel:
+          type: string
+        globalDevicesRegions:
+          type: string
+        dailySearchBudget:
+          type: integer
+        overnightScoutEnabled:
+          type: boolean
+        overnightScoutHourUtc:
+          type: integer
+
+    ScoutRunResult:
+      type: object
+      required: [status, searchesUsed, dailyBudgetRemaining, itemsAdded, accountsScanned, message]
+      properties:
+        status:
+          type: string
+        searchesUsed:
+          type: integer
+        dailyBudgetRemaining:
+          type: integer
+        itemsAdded:
+          type: integer
+        accountsScanned:
+          type: integer
+        message:
+          type: string
+
+    ContactWorkBioResult:
+      type: object
+      required: [found, message, contact]
+      properties:
+        found:
+          type: boolean
+        message:
+          type: string
+        contact:
+          $ref: "#/components/schemas/ContactItem"
+
+    CompetitorSightingInput:
+      type: object
+      required: [accountId, sightingText]
+      properties:
+        accountId:
+          type: integer
+        sightingText:
+          type: string
+        sourceContext:
+          type: ["string", "null"]
+
     StatusResponse:
       type: object
       required: [ok]
@@ -1121,6 +1321,14 @@ components:
         activeRepsCount:
           type: integer
         repSeatLimit:
+          type: integer
+        verifiedCommitAmount:
+          type: number
+        verifiedCommitCount:
+          type: integer
+        unverifiedCommitAmount:
+          type: number
+        bestCaseBlockersCount:
           type: integer
 
     MonthlyRollupRow:
@@ -1519,6 +1727,16 @@ components:
           type: ["integer", "null"]
         mentionedCompetitorName:
           type: ["string", "null"]
+        interactionType:
+          type: string
+        requestedDocumentId:
+          type: ["integer", "null"]
+        requestedDocumentName:
+          type: ["string", "null"]
+        accountHasNda:
+          type: boolean
+        ndaRequired:
+          type: boolean
 
     NoteInput:
       type: object
@@ -1534,12 +1752,18 @@ components:
           type: ["string", "null"]
         rawText:
           type: string
+        interactionType:
+          type: string
         happenedOn:
           type: string
         nextStep:
           type: ["string", "null"]
         nextStepDue:
           type: ["string", "null"]
+        promoteCompetitorSighting:
+          type: boolean
+        mentionedCompetitorId:
+          type: ["integer", "null"]
 
     FollowupToggleInput:
       type: object
@@ -1596,6 +1820,8 @@ components:
         bio:
           type: ["string", "null"]
         bioSourceUrl:
+          type: ["string", "null"]
+        bioCheckedOn:
           type: ["string", "null"]
         googleExport:
           type: boolean
@@ -1716,6 +1942,34 @@ components:
           type: ["string", "null"]
         nextStepOverdue:
           type: boolean
+        hardwareStatus:
+          type: string
+        hardwareNote:
+          type: ["string", "null"]
+        budgetConfirmed:
+          type: boolean
+        demoCompleted:
+          type: boolean
+        quoteReviewed:
+          type: boolean
+        poTimelineConfirmed:
+          type: boolean
+        commitGatesMet:
+          type: integer
+        closeDateSlipCount:
+          type: integer
+        closeDateSlipDays:
+          type: integer
+        stageDwellDays:
+          type: integer
+        blockerNote:
+          type: ["string", "null"]
+        accountResponsivenessScore:
+          type: integer
+        daysSinceCustomerReply:
+          type: ["integer", "null"]
+        accountHasNda:
+          type: boolean
 
     DealInput:
       type: object
@@ -1737,6 +1991,20 @@ components:
           type: number
         closingDate:
           type: ["string", "null"]
+        hardwareStatus:
+          type: string
+        hardwareNote:
+          type: ["string", "null"]
+        budgetConfirmed:
+          type: boolean
+        demoCompleted:
+          type: boolean
+        quoteReviewed:
+          type: boolean
+        poTimelineConfirmed:
+          type: boolean
+        blockerNote:
+          type: ["string", "null"]
 
     DealUpdate:
       type: object
@@ -1756,6 +2024,20 @@ components:
         closingDate:
           type: ["string", "null"]
         reasonForLoss:
+          type: ["string", "null"]
+        hardwareStatus:
+          type: string
+        hardwareNote:
+          type: ["string", "null"]
+        budgetConfirmed:
+          type: boolean
+        demoCompleted:
+          type: boolean
+        quoteReviewed:
+          type: boolean
+        poTimelineConfirmed:
+          type: boolean
+        blockerNote:
           type: ["string", "null"]
 
     NewsItem:

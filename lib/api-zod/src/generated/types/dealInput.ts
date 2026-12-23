@@ -17,4 +17,13 @@ export interface DealInput {
   amount?: number;
   /** @nullable */
   closingDate?: string | null;
+  hardwareStatus?: string;
+  /** @nullable */
+  hardwareNote?: string | null;
+  budgetConfirmed?: boolean;
+  demoCompleted?: boolean;
+  quoteReviewed?: boolean;
+  poTimelineConfirmed?: boolean;
+  /** @nullable */
+  blockerNote?: string | null;
 }

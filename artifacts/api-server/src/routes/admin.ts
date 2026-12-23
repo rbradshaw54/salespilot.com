@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import {
   db,
   usersTable,
@@ -8,9 +8,12 @@ import {
   dealsTable,
   notesTable,
   ndasTable,
+  systemSettingsTable,
 } from "@workspace/db";
+import { UpdateSystemSettingsBody } from "@workspace/api-zod";
 import { requireAuth, requireAdmin } from "../lib/auth";
 import { computeStaleness, todayYmd } from "../lib/helpers";
+import { getOrCreateSettings, runOvernightNewsScout } from "../lib/scouting";
 
 const router: IRouter = Router();
 
@@ -75,10 +78,16 @@ router.get("/admin/rollup", requireAuth, requireAdmin, async (req, res, next) =>
     let openDealsCount = 0;
     let openPipelineAmount = 0;
     let commitAmount = 0;
+    let verifiedCommitAmount = 0;
+    let verifiedCommitCount = 0;
+    let unverifiedCommitAmount = 0;
     let bestCaseAmount = 0;
+    let bestCaseBlockersCount = 0;
     let pipelineAmount = 0;
     let wonThisMonthAmount = 0;
     let wonYtdAmount = 0;
+
+    const accountById = new Map(accounts.map((a) => [a.id, a]));
 
     for (const d of filteredDeals) {
       const st = stageMap.get(d.stageId);
@@ -86,9 +95,26 @@ router.get("/admin/rollup", requireAuth, requireAdmin, async (req, res, next) =>
       if (!st?.outcome) {
         openDealsCount++;
         openPipelineAmount += amt;
-        if (d.forecastCategory === "Commit") commitAmount += amt;
-        else if (d.forecastCategory === "Best Case") bestCaseAmount += amt;
-        else if (d.forecastCategory === "Pipeline") pipelineAmount += amt;
+        if (d.forecastCategory === "Commit") {
+          commitAmount += amt;
+          const gatesMet =
+            Number(Boolean(d.budgetConfirmed)) +
+            Number(Boolean(d.demoCompleted)) +
+            Number(Boolean(d.quoteReviewed)) +
+            Number(Boolean(d.poTimelineConfirmed));
+          const accScore = accountById.get(d.accountId)?.responsivenessScore ?? 3;
+          if (gatesMet === 4 && accScore >= 3) {
+            verifiedCommitAmount += amt;
+            verifiedCommitCount++;
+          } else {
+            unverifiedCommitAmount += amt;
+          }
+        } else if (d.forecastCategory === "Best Case") {
+          bestCaseAmount += amt;
+          if (d.blockerNote && d.blockerNote.trim().length > 0) bestCaseBlockersCount++;
+        } else if (d.forecastCategory === "Pipeline") {
+          pipelineAmount += amt;
+        }
       } else if (st.outcome === "won") {
         const closeRef = d.closedAt || d.closingDate || d.updatedAt.toISOString().slice(0, 10);
         if (closeRef.startsWith(currentMonth)) wonThisMonthAmount += amt;
@@ -277,12 +303,109 @@ router.get("/admin/rollup", requireAuth, requireAdmin, async (req, res, next) =>
         staleAccountsCount,
         activeRepsCount: reps.filter((r) => r.active).length,
         repSeatLimit: 10,
+        verifiedCommitAmount,
+        verifiedCommitCount,
+        unverifiedCommitAmount,
+        bestCaseBlockersCount,
       },
       monthlySales,
       byStage,
       byRep,
       accountStatusRollup,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// G12: Public landing-page Global Xense Devices Deployed counter (no auth required)
+router.get("/public/stats", async (_req, res, next) => {
+  try {
+    const s = await getOrCreateSettings();
+    res.json({
+      globalDevicesDeployed: s.globalDevicesDeployed,
+      globalDevicesLabel: s.globalDevicesLabel,
+      globalDevicesRegions: s.globalDevicesRegions,
+      updatedAt: s.updatedAt.toISOString(),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// G12 + W9: Admin settings (Global Devices Deployed + daily search budget + overnight scout schedule)
+router.get("/admin/settings", requireAuth, requireAdmin, async (_req, res, next) => {
+  try {
+    const s = await getOrCreateSettings();
+    res.json({
+      globalDevicesDeployed: s.globalDevicesDeployed,
+      globalDevicesLabel: s.globalDevicesLabel,
+      globalDevicesRegions: s.globalDevicesRegions,
+      dailySearchBudget: s.dailySearchBudget,
+      searchesUsedToday: s.searchesUsedToday,
+      overnightScoutEnabled: s.overnightScoutEnabled,
+      overnightScoutHourUtc: s.overnightScoutHourUtc,
+      lastRunAt: s.lastRunAt,
+      lastRunStatus: s.lastRunStatus,
+      updatedAt: s.updatedAt.toISOString(),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/admin/settings", requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const parsed = UpdateSystemSettingsBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid settings update." });
+      return;
+    }
+    await getOrCreateSettings();
+    const updates: Record<string, unknown> = { updatedAt: new Date() };
+    if (parsed.data.globalDevicesDeployed !== undefined) {
+      updates.globalDevicesDeployed = Math.max(0, Math.floor(parsed.data.globalDevicesDeployed));
+    }
+    if (parsed.data.globalDevicesLabel !== undefined) {
+      updates.globalDevicesLabel = parsed.data.globalDevicesLabel.trim() || "Xense sensors deployed worldwide";
+    }
+    if (parsed.data.globalDevicesRegions !== undefined) {
+      updates.globalDevicesRegions = parsed.data.globalDevicesRegions.trim() || "North America · EMEA · APAC";
+    }
+    if (parsed.data.dailySearchBudget !== undefined) {
+      updates.dailySearchBudget = Math.max(1, Math.min(500, Math.floor(parsed.data.dailySearchBudget)));
+    }
+    if (parsed.data.overnightScoutEnabled !== undefined) {
+      updates.overnightScoutEnabled = parsed.data.overnightScoutEnabled;
+    }
+    if (parsed.data.overnightScoutHourUtc !== undefined) {
+      updates.overnightScoutHourUtc = Math.max(0, Math.min(23, Math.floor(parsed.data.overnightScoutHourUtc)));
+    }
+
+    await db.update(systemSettingsTable).set(updates).where(eq(systemSettingsTable.key, "default"));
+    const fresh = await getOrCreateSettings();
+    res.json({
+      globalDevicesDeployed: fresh.globalDevicesDeployed,
+      globalDevicesLabel: fresh.globalDevicesLabel,
+      globalDevicesRegions: fresh.globalDevicesRegions,
+      dailySearchBudget: fresh.dailySearchBudget,
+      searchesUsedToday: fresh.searchesUsedToday,
+      overnightScoutEnabled: fresh.overnightScoutEnabled,
+      overnightScoutHourUtc: fresh.overnightScoutHourUtc,
+      lastRunAt: fresh.lastRunAt,
+      lastRunStatus: fresh.lastRunStatus,
+      updatedAt: fresh.updatedAt.toISOString(),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// W9: Trigger overnight news scout respecting daily search-budget cap
+router.post("/admin/news/run-overnight", requireAuth, requireAdmin, async (_req, res, next) => {
+  try {
+    const result = await runOvernightNewsScout("manual");
+    res.json(result);
   } catch (err) {
     next(err);
   }

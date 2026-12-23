@@ -43,4 +43,21 @@ export interface DealItem {
   /** @nullable */
   nextStepDue?: string | null;
   nextStepOverdue: boolean;
+  hardwareStatus?: string;
+  /** @nullable */
+  hardwareNote?: string | null;
+  budgetConfirmed?: boolean;
+  demoCompleted?: boolean;
+  quoteReviewed?: boolean;
+  poTimelineConfirmed?: boolean;
+  commitGatesMet?: number;
+  closeDateSlipCount?: number;
+  closeDateSlipDays?: number;
+  stageDwellDays?: number;
+  /** @nullable */
+  blockerNote?: string | null;
+  accountResponsivenessScore?: number;
+  /** @nullable */
+  daysSinceCustomerReply?: number | null;
+  accountHasNda?: boolean;
 }

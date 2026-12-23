@@ -1,9 +1,22 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
-import { useListAccounts, useListNews, useGetAccount, getListAccountsQueryKey, getListNewsQueryKey, getGetAccountQueryKey, type AccountSummary, type NewsItem } from "@workspace/api-client-react";
-import { Eye, ChevronDown, Presentation } from "lucide-react";
-import { PageHeader, Empty, ErrorBox, SkelRows, Pill, Seg, Suggestion, Source, Skel } from "@/components/kit";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  useListAccounts,
+  useListNews,
+  useGetAccount,
+  useRunWatchListScan,
+  getListAccountsQueryKey,
+  getListNewsQueryKey,
+  getGetAccountQueryKey,
+  getGetSystemSettingsQueryKey,
+  type AccountSummary,
+  type NewsItem,
+} from "@workspace/api-client-react";
+import { Eye, ChevronDown, Presentation, Radar } from "lucide-react";
+import { PageHeader, Empty, ErrorBox, SkelRows, Pill, Seg, Suggestion, Source, Skel, Btn } from "@/components/kit";
 import { NewsCard } from "@/components/news-card";
+import { useToast } from "@/hooks/use-toast";
 import { day, errMsg } from "@/lib/fmt";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +27,9 @@ export default function Watch() {
   const accounts = useListAccounts(ap, { query: { queryKey: getListAccountsQueryKey(ap) } });
   const np = { watchedOnly: true };
   const news = useListNews(np, { query: { queryKey: getListNewsQueryKey(np) } });
+  const scan = useRunWatchListScan();
+  const qc = useQueryClient();
+  const { toast } = useToast();
   const [signal, setSignal] = useState("");
   const byAcct = useMemo(() => {
     const m = new Map<number, NewsItem[]>();
@@ -21,9 +37,30 @@ export default function Watch() {
     return m;
   }, [news.data, signal]);
 
+  const runScan = () => {
+    scan.mutate(undefined, {
+      onSuccess: (res) => {
+        toast({ title: "Watch-list scan complete", description: res.message });
+        qc.invalidateQueries({ queryKey: getListNewsQueryKey(np) });
+        qc.invalidateQueries({ queryKey: getGetSystemSettingsQueryKey() });
+      },
+      onError: (err) => toast({ title: "Scan failed", description: errMsg(err), variant: "destructive" }),
+    });
+  };
+
   return (
     <div>
-      <PageHeader eyebrow="Shared" title="Watch list" sub="Competitors and accounts we keep an eye on, grouped by the kind of signal." />
+      <PageHeader
+        eyebrow="Shared"
+        title="Watch list"
+        sub="Competitors and accounts we keep an eye on across Patent, Hiring, Product, and Website change signals."
+        actions={
+          <Btn variant="soft" onClick={runScan} disabled={scan.isPending} data-testid="button-scan-watchlist">
+            <Radar className="h-4 w-4" />
+            {scan.isPending ? "Scanning signals…" : "Scan Patent / Hiring / Web"}
+          </Btn>
+        }
+      />
       <div className="mb-4"><Seg value={signal} onChange={setSignal} testid="filter-signal" options={[{ value: "", label: "All signals" }, ...SIGNALS.map((s) => ({ value: s, label: s }))]} /></div>
       {accounts.isLoading ? <SkelRows n={4} /> : accounts.isError ? <ErrorBox message={errMsg(accounts.error)} onRetry={() => accounts.refetch()} /> : !accounts.data?.length ? (
         <Empty icon={<Eye className="h-5 w-5" />} title="Nothing on the watch list." body="Open any customer or competitor and press Watch." />

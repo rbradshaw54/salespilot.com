@@ -9,6 +9,89 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface PublicStats {
+  globalDevicesDeployed: number;
+  globalDevicesLabel: string;
+  globalDevicesRegions: string;
+  updatedAt: string;
+}
+
+export interface SystemSettings {
+  globalDevicesDeployed: number;
+  globalDevicesLabel: string;
+  globalDevicesRegions: string;
+  dailySearchBudget: number;
+  searchesUsedToday: number;
+  overnightScoutEnabled: boolean;
+  overnightScoutHourUtc: number;
+  /** @nullable */
+  lastRunAt?: string | null;
+  /** @nullable */
+  lastRunStatus?: string | null;
+  updatedAt: string;
+}
+
+export interface SystemSettingsUpdate {
+  globalDevicesDeployed?: number;
+  globalDevicesLabel?: string;
+  globalDevicesRegions?: string;
+  dailySearchBudget?: number;
+  overnightScoutEnabled?: boolean;
+  overnightScoutHourUtc?: number;
+}
+
+export interface ScoutRunResult {
+  status: string;
+  searchesUsed: number;
+  dailyBudgetRemaining: number;
+  itemsAdded: number;
+  accountsScanned: number;
+  message: string;
+}
+
+export interface ContactItem {
+  id: number;
+  accountId: number;
+  accountName: string;
+  /** @nullable */
+  ownerId?: number | null;
+  /** @nullable */
+  ownerName?: string | null;
+  name: string;
+  /** @nullable */
+  title?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  status: string;
+  /** @nullable */
+  bio?: string | null;
+  /** @nullable */
+  bioSourceUrl?: string | null;
+  /** @nullable */
+  bioCheckedOn?: string | null;
+  googleExport: boolean;
+  /** @nullable */
+  lastContactedAt?: string | null;
+  /** @nullable */
+  daysSinceContact?: number | null;
+  contactFreshness: string;
+}
+
+export interface ContactWorkBioResult {
+  found: boolean;
+  message: string;
+  contact: ContactItem;
+}
+
+export interface CompetitorSightingInput {
+  accountId: number;
+  sightingText: string;
+  /** @nullable */
+  sourceContext?: string | null;
+}
+
 export interface StatusResponse {
   ok: boolean;
   /** @nullable */
@@ -92,6 +175,10 @@ export interface AdminRollupSummary {
   staleAccountsCount: number;
   activeRepsCount: number;
   repSeatLimit: number;
+  verifiedCommitAmount?: number;
+  verifiedCommitCount?: number;
+  unverifiedCommitAmount?: number;
+  bestCaseBlockersCount?: number;
 }
 
 export interface MonthlyRollupRow {
@@ -272,34 +359,6 @@ export interface ShownLogInput {
   ndaStatus?: string;
 }
 
-export interface ContactItem {
-  id: number;
-  accountId: number;
-  accountName: string;
-  /** @nullable */
-  ownerId?: number | null;
-  /** @nullable */
-  ownerName?: string | null;
-  name: string;
-  /** @nullable */
-  title?: string | null;
-  /** @nullable */
-  email?: string | null;
-  /** @nullable */
-  phone?: string | null;
-  status: string;
-  /** @nullable */
-  bio?: string | null;
-  /** @nullable */
-  bioSourceUrl?: string | null;
-  googleExport: boolean;
-  /** @nullable */
-  lastContactedAt?: string | null;
-  /** @nullable */
-  daysSinceContact?: number | null;
-  contactFreshness: string;
-}
-
 export interface DealItem {
   id: number;
   accountId: number;
@@ -337,6 +396,23 @@ export interface DealItem {
   /** @nullable */
   nextStepDue?: string | null;
   nextStepOverdue: boolean;
+  hardwareStatus?: string;
+  /** @nullable */
+  hardwareNote?: string | null;
+  budgetConfirmed?: boolean;
+  demoCompleted?: boolean;
+  quoteReviewed?: boolean;
+  poTimelineConfirmed?: boolean;
+  commitGatesMet?: number;
+  closeDateSlipCount?: number;
+  closeDateSlipDays?: number;
+  stageDwellDays?: number;
+  /** @nullable */
+  blockerNote?: string | null;
+  accountResponsivenessScore?: number;
+  /** @nullable */
+  daysSinceCustomerReply?: number | null;
+  accountHasNda?: boolean;
 }
 
 export interface NoteItem {
@@ -440,6 +516,13 @@ export interface NoteParseResult {
   mentionedCompetitorId?: number | null;
   /** @nullable */
   mentionedCompetitorName?: string | null;
+  interactionType?: string;
+  /** @nullable */
+  requestedDocumentId?: number | null;
+  /** @nullable */
+  requestedDocumentName?: string | null;
+  accountHasNda?: boolean;
+  ndaRequired?: boolean;
 }
 
 export interface NoteInput {
@@ -451,11 +534,15 @@ export interface NoteInput {
   /** @nullable */
   newContactName?: string | null;
   rawText: string;
+  interactionType?: string;
   happenedOn?: string;
   /** @nullable */
   nextStep?: string | null;
   /** @nullable */
   nextStepDue?: string | null;
+  promoteCompetitorSighting?: boolean;
+  /** @nullable */
+  mentionedCompetitorId?: number | null;
 }
 
 export interface FollowupToggleInput {
@@ -540,6 +627,15 @@ export interface DealInput {
   amount?: number;
   /** @nullable */
   closingDate?: string | null;
+  hardwareStatus?: string;
+  /** @nullable */
+  hardwareNote?: string | null;
+  budgetConfirmed?: boolean;
+  demoCompleted?: boolean;
+  quoteReviewed?: boolean;
+  poTimelineConfirmed?: boolean;
+  /** @nullable */
+  blockerNote?: string | null;
 }
 
 export interface DealUpdate {
@@ -554,6 +650,15 @@ export interface DealUpdate {
   closingDate?: string | null;
   /** @nullable */
   reasonForLoss?: string | null;
+  hardwareStatus?: string;
+  /** @nullable */
+  hardwareNote?: string | null;
+  budgetConfirmed?: boolean;
+  demoCompleted?: boolean;
+  quoteReviewed?: boolean;
+  poTimelineConfirmed?: boolean;
+  /** @nullable */
+  blockerNote?: string | null;
 }
 
 export interface NewsCheckResponse {

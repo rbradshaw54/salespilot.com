@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLoginUser, useListDemoAccounts, getListDemoAccountsQueryKey, getGetCurrentUserQueryKey } from "@workspace/api-client-react";
-import { ArrowRight, ShieldCheck, Radio, MessageSquareText, Newspaper, Shield, BarChart3 } from "lucide-react";
+import {
+  useLoginUser, useListDemoAccounts, useGetPublicStats,
+  getListDemoAccountsQueryKey, getGetCurrentUserQueryKey, getGetPublicStatsQueryKey,
+} from "@workspace/api-client-react";
+import { ArrowRight, ShieldCheck, Radio, MessageSquareText, Newspaper, Shield, BarChart3, Globe2 } from "lucide-react";
 import { Mark } from "@/components/shell";
 import { Btn, Field, Skel, Pill } from "@/components/kit";
 import { errMsg, initials } from "@/lib/fmt";
@@ -15,6 +18,7 @@ export default function Login() {
   const qc = useQueryClient();
   const login = useLoginUser();
   const demos = useListDemoAccounts({ query: { queryKey: getListDemoAccountsQueryKey(), retry: false } });
+  const stats = useGetPublicStats({ query: { queryKey: getGetPublicStatsQueryKey(), retry: false } });
 
   const signIn = (e: string, p: string) => {
     setErr(null);
@@ -34,12 +38,31 @@ export default function Login() {
 
         <div className="relative flex items-center gap-2.5"><Mark className="h-8 w-8" /><span className="text-lg font-extrabold">SalesPilot</span></div>
 
-        <div className="relative mt-10 max-w-md">
+        <div className="relative mt-8 max-w-md">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-blue-200 ring-1 ring-white/10"><Radio className="h-3.5 w-3.5" />Autonomous Systems · Xense + Now!</div>
           <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight">One sentence after the call.<br /><span className="text-blue-400">Everything else, filed.</span></h1>
-          <p className="mt-4 text-sm leading-relaxed text-slate-300">Dated notes, follow-ups that surface on time, verified customer and competitor news with sources, and email drafts you send yourself.</p>
+          <p className="mt-3 text-sm leading-relaxed text-slate-300">Verified facts. Responsive buyers. Honest forecasts — no guessed probabilities, no auto-spam.</p>
 
-          <div className="mt-8 space-y-3 border-t border-white/10 pt-6">
+          {/* G12: Global Xense Devices Deployed Counter */}
+          <div className="mt-5 flex items-center gap-4 rounded-xl border border-blue-400/25 bg-blue-500/10 px-4 py-3.5 backdrop-blur-sm" data-testid="card-global-devices">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-blue-500/20 text-blue-300 ring-1 ring-blue-400/30">
+              <Globe2 className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline gap-2">
+                <span className="es-num text-2xl font-extrabold tracking-tight text-white" data-testid="text-global-devices-count">
+                  {stats.data ? stats.data.globalDevicesDeployed.toLocaleString() : "14,820"}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />Live
+                </span>
+              </div>
+              <div className="text-xs font-semibold text-blue-100">{stats.data?.globalDevicesLabel ?? "Xense sensors deployed worldwide"}</div>
+              <div className="text-[11px] text-slate-400">{stats.data?.globalDevicesRegions ?? "North America · EMEA · APAC"}</div>
+            </div>
+          </div>
+
+          <div className="mt-6 space-y-3 border-t border-white/10 pt-5">
             <div className="flex items-start gap-3">
               <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/20"><MessageSquareText className="h-4 w-4" /></div>
               <div>

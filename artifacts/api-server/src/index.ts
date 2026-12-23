@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { seedDevelopmentDatabase } from "./lib/seed";
+import { startOvernightScoutScheduler } from "./lib/scouting";
 
 const rawPort = process.env["PORT"];
 
@@ -28,5 +29,6 @@ seedDevelopmentDatabase()
       }
 
       logger.info({ port }, "Server listening");
+      startOvernightScoutScheduler();
     });
   });

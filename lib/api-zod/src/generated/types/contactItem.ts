@@ -26,6 +26,8 @@ export interface ContactItem {
   bio?: string | null;
   /** @nullable */
   bioSourceUrl?: string | null;
+  /** @nullable */
+  bioCheckedOn?: string | null;
   googleExport: boolean;
   /** @nullable */
   lastContactedAt?: string | null;

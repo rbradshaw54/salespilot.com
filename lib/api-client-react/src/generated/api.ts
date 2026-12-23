@@ -33,9 +33,11 @@ import type {
   ComparisonFact,
   ComparisonFactInput,
   ComparisonMatrixResponse,
+  CompetitorSightingInput,
   ContactInput,
   ContactItem,
   ContactUpdate,
+  ContactWorkBioResult,
   CsvExportResponse,
   CsvImportInput,
   CsvImportResult,
@@ -69,10 +71,14 @@ import type {
   NoteParseInput,
   NoteParseResult,
   ProfileUpdate,
+  PublicStats,
+  ScoutRunResult,
   ShownLogInput,
   ShownLogRecord,
   StageItem,
   StatusResponse,
+  SystemSettings,
+  SystemSettingsUpdate,
   TeamRosterResponse,
   TodayBriefingResponse,
   UserInput,
@@ -227,6 +233,568 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
+
+export const getGetPublicStatsUrl = () => {
+
+
+
+
+  return `/api/public/stats`
+}
+
+/**
+ * @summary Public landing-page stats including Global Xense Devices Deployed counter
+ */
+export const getPublicStats = async ( options?: Parameters<typeof customFetch>[1]): Promise<PublicStats> => {
+
+  return customFetch<PublicStats>(getGetPublicStatsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicStatsQueryKey = () => {
+    return [
+    `/api/public/stats`
+    ] as const;
+    }
+
+
+export const getGetPublicStatsQueryOptions = <TData = Awaited<ReturnType<typeof getPublicStats>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicStatsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicStats>>> = ({ signal }) => getPublicStats({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPublicStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicStats>>>
+export type GetPublicStatsQueryError = ErrorType<unknown>
+
+
+/** @summary Public landing-page stats including Global Xense Devices Deployed counter */
+export function useGetPublicStats<TData = Awaited<ReturnType<typeof getPublicStats>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicStats>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicStats>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicStats>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Public landing-page stats including Global Xense Devices Deployed counter */
+export function useGetPublicStats<TData = Awaited<ReturnType<typeof getPublicStats>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicStats>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicStats>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicStats>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Public landing-page stats including Global Xense Devices Deployed counter */
+export function useGetPublicStats<TData = Awaited<ReturnType<typeof getPublicStats>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Public landing-page stats including Global Xense Devices Deployed counter */
+export function useGetPublicStats<TData = Awaited<ReturnType<typeof getPublicStats>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPublicStatsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSystemSettingsUrl = () => {
+
+
+
+
+  return `/api/admin/settings`
+}
+
+/**
+ * @summary Get system settings (Global Devices Deployed, daily search budget, overnight schedule)
+ */
+export const getSystemSettings = async ( options?: Parameters<typeof customFetch>[1]): Promise<SystemSettings> => {
+
+  return customFetch<SystemSettings>(getGetSystemSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSystemSettingsQueryKey = () => {
+    return [
+    `/api/admin/settings`
+    ] as const;
+    }
+
+
+export const getGetSystemSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getSystemSettings>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSystemSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSystemSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSystemSettings>>> = ({ signal }) => getSystemSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSystemSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSystemSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getSystemSettings>>>
+export type GetSystemSettingsQueryError = ErrorType<unknown>
+
+
+/** @summary Get system settings (Global Devices Deployed, daily search budget, overnight schedule) */
+export function useGetSystemSettings<TData = Awaited<ReturnType<typeof getSystemSettings>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSystemSettings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSystemSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getSystemSettings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get system settings (Global Devices Deployed, daily search budget, overnight schedule) */
+export function useGetSystemSettings<TData = Awaited<ReturnType<typeof getSystemSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSystemSettings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSystemSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getSystemSettings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get system settings (Global Devices Deployed, daily search budget, overnight schedule) */
+export function useGetSystemSettings<TData = Awaited<ReturnType<typeof getSystemSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSystemSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get system settings (Global Devices Deployed, daily search budget, overnight schedule) */
+export function useGetSystemSettings<TData = Awaited<ReturnType<typeof getSystemSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSystemSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSystemSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateSystemSettingsUrl = () => {
+
+
+
+
+  return `/api/admin/settings`
+}
+
+/**
+ * @summary Update system settings (admin only)
+ */
+export const updateSystemSettings = async (systemSettingsUpdate: SystemSettingsUpdate, options?: Parameters<typeof customFetch>[1]): Promise<SystemSettings> => {
+
+  return customFetch<SystemSettings>(getUpdateSystemSettingsUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(systemSettingsUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateSystemSettingsMutationKey = () => ['updateSystemSettings'] as const;
+
+export const getUpdateSystemSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSystemSettings>>, TError,UpdateSystemSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateSystemSettings>>, TError,UpdateSystemSettingsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateSystemSettingsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSystemSettings>>, UpdateSystemSettingsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateSystemSettings(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSystemSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateSystemSettings>>>
+    export type UpdateSystemSettingsMutationBody = BodyType<SystemSettingsUpdate>
+    export type UpdateSystemSettingsMutationError = ErrorType<unknown>
+    export type UpdateSystemSettingsMutationVariables = {data: BodyType<SystemSettingsUpdate>}
+
+    /** @summary Update system settings (admin only) */
+export const useUpdateSystemSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSystemSettings>>, TError,UpdateSystemSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateSystemSettings>>,
+        TError,
+        UpdateSystemSettingsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateSystemSettingsMutationOptions(options), queryClient);
+    }
+
+export const getRunOvernightScoutUrl = () => {
+
+
+
+
+  return `/api/admin/news/run-overnight`
+}
+
+/**
+ * @summary Run overnight news scouting job respecting daily search budget cap (uses only search_query)
+ */
+export const runOvernightScout = async ( options?: Parameters<typeof customFetch>[1]): Promise<ScoutRunResult> => {
+
+  return customFetch<ScoutRunResult>(getRunOvernightScoutUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunOvernightScoutMutationKey = () => ['runOvernightScout'] as const;
+
+export const getRunOvernightScoutMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runOvernightScout>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runOvernightScout>>, TError,void, TContext> => {
+
+const mutationKey = getRunOvernightScoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runOvernightScout>>, void> = () => {
+
+
+          return  runOvernightScout(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunOvernightScoutMutationResult = NonNullable<Awaited<ReturnType<typeof runOvernightScout>>>
+
+    export type RunOvernightScoutMutationError = ErrorType<unknown>
+
+
+    /** @summary Run overnight news scouting job respecting daily search budget cap (uses only search_query) */
+export const useRunOvernightScout = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runOvernightScout>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof runOvernightScout>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRunOvernightScoutMutationOptions(options), queryClient);
+    }
+
+export const getRunWatchListScanUrl = () => {
+
+
+
+
+  return `/api/watch/scan`
+}
+
+/**
+ * @summary Run watch-list scan across patent filings, hiring, website changes, and product news
+ */
+export const runWatchListScan = async ( options?: Parameters<typeof customFetch>[1]): Promise<ScoutRunResult> => {
+
+  return customFetch<ScoutRunResult>(getRunWatchListScanUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunWatchListScanMutationKey = () => ['runWatchListScan'] as const;
+
+export const getRunWatchListScanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runWatchListScan>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runWatchListScan>>, TError,void, TContext> => {
+
+const mutationKey = getRunWatchListScanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runWatchListScan>>, void> = () => {
+
+
+          return  runWatchListScan(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunWatchListScanMutationResult = NonNullable<Awaited<ReturnType<typeof runWatchListScan>>>
+
+    export type RunWatchListScanMutationError = ErrorType<unknown>
+
+
+    /** @summary Run watch-list scan across patent filings, hiring, website changes, and product news */
+export const useRunWatchListScan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runWatchListScan>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof runWatchListScan>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRunWatchListScanMutationOptions(options), queryClient);
+    }
+
+export const getRefreshContactWorkBioUrl = (id: number,) => {
+
+
+
+
+  return `/api/contacts/${id}/work-bio`
+}
+
+/**
+ * @summary Look up public work-only bio for a contact with verified source URL and check date
+ */
+export const refreshContactWorkBio = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<ContactWorkBioResult> => {
+
+  return customFetch<ContactWorkBioResult>(getRefreshContactWorkBioUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRefreshContactWorkBioMutationKey = () => ['refreshContactWorkBio'] as const;
+
+export const getRefreshContactWorkBioMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshContactWorkBio>>, TError,RefreshContactWorkBioMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refreshContactWorkBio>>, TError,RefreshContactWorkBioMutationVariables, TContext> => {
+
+const mutationKey = getRefreshContactWorkBioMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshContactWorkBio>>, RefreshContactWorkBioMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  refreshContactWorkBio(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefreshContactWorkBioMutationResult = NonNullable<Awaited<ReturnType<typeof refreshContactWorkBio>>>
+
+    export type RefreshContactWorkBioMutationError = ErrorType<unknown>
+    export type RefreshContactWorkBioMutationVariables = {id: number}
+
+    /** @summary Look up public work-only bio for a contact with verified source URL and check date */
+export const useRefreshContactWorkBio = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshContactWorkBio>>, TError,RefreshContactWorkBioMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof refreshContactWorkBio>>,
+        TError,
+        RefreshContactWorkBioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRefreshContactWorkBioMutationOptions(options), queryClient);
+    }
+
+export const getPromoteCompetitorSightingUrl = () => {
+
+
+
+
+  return `/api/compare/sightings`
+}
+
+/**
+ * @summary Promote a rep field sighting of a competitor onto the shared Compare battlecard
+ */
+export const promoteCompetitorSighting = async (competitorSightingInput: CompetitorSightingInput, options?: Parameters<typeof customFetch>[1]): Promise<StatusResponse> => {
+
+  return customFetch<StatusResponse>(getPromoteCompetitorSightingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(competitorSightingInput)
+  }
+);}
+
+
+
+
+
+export const getPromoteCompetitorSightingMutationKey = () => ['promoteCompetitorSighting'] as const;
+
+export const getPromoteCompetitorSightingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promoteCompetitorSighting>>, TError,PromoteCompetitorSightingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof promoteCompetitorSighting>>, TError,PromoteCompetitorSightingMutationVariables, TContext> => {
+
+const mutationKey = getPromoteCompetitorSightingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof promoteCompetitorSighting>>, PromoteCompetitorSightingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  promoteCompetitorSighting(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PromoteCompetitorSightingMutationResult = NonNullable<Awaited<ReturnType<typeof promoteCompetitorSighting>>>
+    export type PromoteCompetitorSightingMutationBody = BodyType<CompetitorSightingInput>
+    export type PromoteCompetitorSightingMutationError = ErrorType<unknown>
+    export type PromoteCompetitorSightingMutationVariables = {data: BodyType<CompetitorSightingInput>}
+
+    /** @summary Promote a rep field sighting of a competitor onto the shared Compare battlecard */
+export const usePromoteCompetitorSighting = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promoteCompetitorSighting>>, TError,PromoteCompetitorSightingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof promoteCompetitorSighting>>,
+        TError,
+        PromoteCompetitorSightingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPromoteCompetitorSightingMutationOptions(options), queryClient);
+    }
 
 export const getListDemoAccountsUrl = () => {
 

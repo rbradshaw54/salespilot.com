@@ -59,11 +59,21 @@ export interface ParsedNoteDealCandidate {
   outcome: string | null;
 }
 
+export interface ParsedNoteDocumentCandidate {
+  id: number;
+  name: string;
+  category: string;
+  ndaRequired: boolean;
+  internalOnly: boolean;
+}
+
 export function parsePlainEnglishNote(
   rawText: string,
   accounts: ParsedNoteAccountCandidate[],
   contacts: ParsedNoteContactCandidate[],
   deals: ParsedNoteDealCandidate[],
+  documents: ParsedNoteDocumentCandidate[] = [],
+  activeNdaAccountIds: Set<number> = new Set(),
 ) {
   const lower = rawText.toLowerCase();
   const today = todayYmd();
@@ -166,6 +176,35 @@ export function parsePlainEnglishNote(
     nextStepDue = addDaysYmd(today, 3);
   }
 
+  // 6. Detect interactionType (customer_replied | outbound_waiting | meeting_demo) for 1-5 responsiveness automation
+  let interactionType: "customer_replied" | "outbound_waiting" | "meeting_demo" = "customer_replied";
+  if (/\b(voicemail|no reply|no response|waiting on|left a message|pinged|emailed|reached out|sent follow[\s-]?up|chased)\b/.test(lower)) {
+    interactionType = "outbound_waiting";
+  } else if (/\b(demo|site walk|on-site|onsite|met with|showed them|walkthrough)\b/.test(lower)) {
+    interactionType = "meeting_demo";
+  }
+
+  // 7. Match requested collateral/agreement for NDA-checked email drafting
+  let requestedDoc: ParsedNoteDocumentCandidate | null = null;
+  const externalDocs = documents.filter((d) => !d.internalOnly);
+  if (/\bnda\b/.test(lower)) {
+    requestedDoc = externalDocs.find((d) => d.name.toLowerCase().includes("nda")) ?? null;
+  } else if (/\bloan\b|\beval(?:uation)?\s+kit\b/.test(lower)) {
+    requestedDoc = externalDocs.find((d) => d.name.toLowerCase().includes("loan")) ?? null;
+  } else if (/\bdata\s?sheet\b|\bspec\b|\bcbrs\b|\bxense\b/.test(lower)) {
+    requestedDoc =
+      externalDocs.find((d) => d.name.toLowerCase().includes("datasheet") || d.name.toLowerCase().includes("spec")) ??
+      externalDocs.find((d) => d.category === "Sales collateral") ??
+      null;
+  } else if (/\boverview\b|\bdeck\b|\bbrochure\b|\binfo(?:rmation)?\b/.test(lower)) {
+    requestedDoc =
+      externalDocs.find((d) => d.name.toLowerCase().includes("overview") || d.name.toLowerCase().includes("deck")) ??
+      externalDocs.find((d) => d.category === "Sales collateral") ??
+      null;
+  }
+
+  const accountHasNda = matchedAccount ? activeNdaAccountIds.has(matchedAccount.id) : false;
+
   return {
     rawText,
     accountId: matchedAccount?.id ?? null,
@@ -179,6 +218,11 @@ export function parsePlainEnglishNote(
     isNewContact,
     mentionedCompetitorId: mentionedCompetitor?.id ?? null,
     mentionedCompetitorName: mentionedCompetitor?.name ?? null,
+    interactionType,
+    requestedDocumentId: requestedDoc?.id ?? null,
+    requestedDocumentName: requestedDoc?.name ?? null,
+    accountHasNda,
+    ndaRequired: requestedDoc?.ndaRequired ?? false,
   };
 }
 

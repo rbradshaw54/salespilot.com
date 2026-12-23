@@ -15,9 +15,13 @@ export interface NoteInput {
   /** @nullable */
   newContactName?: string | null;
   rawText: string;
+  interactionType?: string;
   happenedOn?: string;
   /** @nullable */
   nextStep?: string | null;
   /** @nullable */
   nextStepDue?: string | null;
+  promoteCompetitorSighting?: boolean;
+  /** @nullable */
+  mentionedCompetitorId?: number | null;
 }

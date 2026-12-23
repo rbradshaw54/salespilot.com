@@ -17,6 +17,133 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary Public landing-page stats including Global Xense Devices Deployed counter
+ */
+export const GetPublicStatsResponse = zod.object({
+  "globalDevicesDeployed": zod.int(),
+  "globalDevicesLabel": zod.string(),
+  "globalDevicesRegions": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Get system settings (Global Devices Deployed, daily search budget, overnight schedule)
+ */
+export const GetSystemSettingsResponse = zod.object({
+  "globalDevicesDeployed": zod.int(),
+  "globalDevicesLabel": zod.string(),
+  "globalDevicesRegions": zod.string(),
+  "dailySearchBudget": zod.int(),
+  "searchesUsedToday": zod.int(),
+  "overnightScoutEnabled": zod.boolean(),
+  "overnightScoutHourUtc": zod.int(),
+  "lastRunAt": zod.string().nullish(),
+  "lastRunStatus": zod.string().nullish(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update system settings (admin only)
+ */
+export const UpdateSystemSettingsBody = zod.object({
+  "globalDevicesDeployed": zod.int().optional(),
+  "globalDevicesLabel": zod.string().optional(),
+  "globalDevicesRegions": zod.string().optional(),
+  "dailySearchBudget": zod.int().optional(),
+  "overnightScoutEnabled": zod.boolean().optional(),
+  "overnightScoutHourUtc": zod.int().optional()
+})
+
+export const UpdateSystemSettingsResponse = zod.object({
+  "globalDevicesDeployed": zod.int(),
+  "globalDevicesLabel": zod.string(),
+  "globalDevicesRegions": zod.string(),
+  "dailySearchBudget": zod.int(),
+  "searchesUsedToday": zod.int(),
+  "overnightScoutEnabled": zod.boolean(),
+  "overnightScoutHourUtc": zod.int(),
+  "lastRunAt": zod.string().nullish(),
+  "lastRunStatus": zod.string().nullish(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Run overnight news scouting job respecting daily search budget cap (uses only search_query)
+ */
+export const RunOvernightScoutResponse = zod.object({
+  "status": zod.string(),
+  "searchesUsed": zod.int(),
+  "dailyBudgetRemaining": zod.int(),
+  "itemsAdded": zod.int(),
+  "accountsScanned": zod.int(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Run watch-list scan across patent filings, hiring, website changes, and product news
+ */
+export const RunWatchListScanResponse = zod.object({
+  "status": zod.string(),
+  "searchesUsed": zod.int(),
+  "dailyBudgetRemaining": zod.int(),
+  "itemsAdded": zod.int(),
+  "accountsScanned": zod.int(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Look up public work-only bio for a contact with verified source URL and check date
+ */
+export const RefreshContactWorkBioParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const RefreshContactWorkBioResponse = zod.object({
+  "found": zod.boolean(),
+  "message": zod.string(),
+  "contact": zod.object({
+  "id": zod.int(),
+  "accountId": zod.int(),
+  "accountName": zod.string(),
+  "ownerId": zod.int().nullish(),
+  "ownerName": zod.string().nullish(),
+  "name": zod.string(),
+  "title": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "status": zod.string(),
+  "bio": zod.string().nullish(),
+  "bioSourceUrl": zod.string().nullish(),
+  "bioCheckedOn": zod.string().nullish(),
+  "googleExport": zod.boolean(),
+  "lastContactedAt": zod.string().nullish(),
+  "daysSinceContact": zod.int().nullish(),
+  "contactFreshness": zod.string()
+})
+})
+
+
+/**
+ * @summary Promote a rep field sighting of a competitor onto the shared Compare battlecard
+ */
+export const PromoteCompetitorSightingBody = zod.object({
+  "accountId": zod.int(),
+  "sightingText": zod.string(),
+  "sourceContext": zod.string().nullish()
+})
+
+export const PromoteCompetitorSightingResponse = zod.object({
+  "ok": zod.boolean(),
+  "message": zod.string().nullish()
+})
+
+
+/**
  * @summary List available development test profiles for quick login
  */
 export const ListDemoAccountsResponseItem = zod.object({
@@ -194,7 +321,11 @@ export const GetAdminRollupResponse = zod.object({
   "overdueFollowupsCount": zod.int(),
   "staleAccountsCount": zod.int(),
   "activeRepsCount": zod.int(),
-  "repSeatLimit": zod.int()
+  "repSeatLimit": zod.int(),
+  "verifiedCommitAmount": zod.number().optional(),
+  "verifiedCommitCount": zod.int().optional(),
+  "unverifiedCommitAmount": zod.number().optional(),
+  "bestCaseBlockersCount": zod.int().optional()
 }),
   "monthlySales": zod.array(zod.object({
   "month": zod.string(),
@@ -490,6 +621,7 @@ export const GetAccountResponse = zod.object({
   "status": zod.string(),
   "bio": zod.string().nullish(),
   "bioSourceUrl": zod.string().nullish(),
+  "bioCheckedOn": zod.string().nullish(),
   "googleExport": zod.boolean(),
   "lastContactedAt": zod.string().nullish(),
   "daysSinceContact": zod.int().nullish(),
@@ -519,7 +651,21 @@ export const GetAccountResponse = zod.object({
   "staleness": zod.string(),
   "nextStep": zod.string().nullish(),
   "nextStepDue": zod.string().nullish(),
-  "nextStepOverdue": zod.boolean()
+  "nextStepOverdue": zod.boolean(),
+  "hardwareStatus": zod.string().optional(),
+  "hardwareNote": zod.string().nullish(),
+  "budgetConfirmed": zod.boolean().optional(),
+  "demoCompleted": zod.boolean().optional(),
+  "quoteReviewed": zod.boolean().optional(),
+  "poTimelineConfirmed": zod.boolean().optional(),
+  "commitGatesMet": zod.int().optional(),
+  "closeDateSlipCount": zod.int().optional(),
+  "closeDateSlipDays": zod.int().optional(),
+  "stageDwellDays": zod.int().optional(),
+  "blockerNote": zod.string().nullish(),
+  "accountResponsivenessScore": zod.int().optional(),
+  "daysSinceCustomerReply": zod.int().nullish(),
+  "accountHasNda": zod.boolean().optional()
 })),
   "notes": zod.array(zod.object({
   "id": zod.int(),
@@ -740,9 +886,12 @@ export const CreateNoteBody = zod.object({
   "contactId": zod.int().nullish(),
   "newContactName": zod.string().nullish(),
   "rawText": zod.string(),
+  "interactionType": zod.string().optional(),
   "happenedOn": zod.string().optional(),
   "nextStep": zod.string().nullish(),
-  "nextStepDue": zod.string().nullish()
+  "nextStepDue": zod.string().nullish(),
+  "promoteCompetitorSighting": zod.boolean().optional(),
+  "mentionedCompetitorId": zod.int().nullish()
 })
 
 export const CreateNoteResponse = zod.object({
@@ -784,7 +933,12 @@ export const ParseNoteTextResponse = zod.object({
   "nextStepDue": zod.string().nullish(),
   "isNewContact": zod.boolean(),
   "mentionedCompetitorId": zod.int().nullish(),
-  "mentionedCompetitorName": zod.string().nullish()
+  "mentionedCompetitorName": zod.string().nullish(),
+  "interactionType": zod.string().optional(),
+  "requestedDocumentId": zod.int().nullish(),
+  "requestedDocumentName": zod.string().nullish(),
+  "accountHasNda": zod.boolean().optional(),
+  "ndaRequired": zod.boolean().optional()
 })
 
 
@@ -874,6 +1028,7 @@ export const ListContactsResponseItem = zod.object({
   "status": zod.string(),
   "bio": zod.string().nullish(),
   "bioSourceUrl": zod.string().nullish(),
+  "bioCheckedOn": zod.string().nullish(),
   "googleExport": zod.boolean(),
   "lastContactedAt": zod.string().nullish(),
   "daysSinceContact": zod.int().nullish(),
@@ -909,6 +1064,7 @@ export const CreateContactResponse = zod.object({
   "status": zod.string(),
   "bio": zod.string().nullish(),
   "bioSourceUrl": zod.string().nullish(),
+  "bioCheckedOn": zod.string().nullish(),
   "googleExport": zod.boolean(),
   "lastContactedAt": zod.string().nullish(),
   "daysSinceContact": zod.int().nullish(),
@@ -947,6 +1103,7 @@ export const UpdateContactResponse = zod.object({
   "status": zod.string(),
   "bio": zod.string().nullish(),
   "bioSourceUrl": zod.string().nullish(),
+  "bioCheckedOn": zod.string().nullish(),
   "googleExport": zod.boolean(),
   "lastContactedAt": zod.string().nullish(),
   "daysSinceContact": zod.int().nullish(),
@@ -1015,7 +1172,21 @@ export const ListDealsResponseItem = zod.object({
   "staleness": zod.string(),
   "nextStep": zod.string().nullish(),
   "nextStepDue": zod.string().nullish(),
-  "nextStepOverdue": zod.boolean()
+  "nextStepOverdue": zod.boolean(),
+  "hardwareStatus": zod.string().optional(),
+  "hardwareNote": zod.string().nullish(),
+  "budgetConfirmed": zod.boolean().optional(),
+  "demoCompleted": zod.boolean().optional(),
+  "quoteReviewed": zod.boolean().optional(),
+  "poTimelineConfirmed": zod.boolean().optional(),
+  "commitGatesMet": zod.int().optional(),
+  "closeDateSlipCount": zod.int().optional(),
+  "closeDateSlipDays": zod.int().optional(),
+  "stageDwellDays": zod.int().optional(),
+  "blockerNote": zod.string().nullish(),
+  "accountResponsivenessScore": zod.int().optional(),
+  "daysSinceCustomerReply": zod.int().nullish(),
+  "accountHasNda": zod.boolean().optional()
 })
 export const ListDealsResponse = zod.array(ListDealsResponseItem)
 
@@ -1031,7 +1202,14 @@ export const CreateDealBody = zod.object({
   "stageId": zod.int(),
   "forecastCategory": zod.string().optional(),
   "amount": zod.number().optional(),
-  "closingDate": zod.string().nullish()
+  "closingDate": zod.string().nullish(),
+  "hardwareStatus": zod.string().optional(),
+  "hardwareNote": zod.string().nullish(),
+  "budgetConfirmed": zod.boolean().optional(),
+  "demoCompleted": zod.boolean().optional(),
+  "quoteReviewed": zod.boolean().optional(),
+  "poTimelineConfirmed": zod.boolean().optional(),
+  "blockerNote": zod.string().nullish()
 })
 
 export const CreateDealResponse = zod.object({
@@ -1058,7 +1236,21 @@ export const CreateDealResponse = zod.object({
   "staleness": zod.string(),
   "nextStep": zod.string().nullish(),
   "nextStepDue": zod.string().nullish(),
-  "nextStepOverdue": zod.boolean()
+  "nextStepOverdue": zod.boolean(),
+  "hardwareStatus": zod.string().optional(),
+  "hardwareNote": zod.string().nullish(),
+  "budgetConfirmed": zod.boolean().optional(),
+  "demoCompleted": zod.boolean().optional(),
+  "quoteReviewed": zod.boolean().optional(),
+  "poTimelineConfirmed": zod.boolean().optional(),
+  "commitGatesMet": zod.int().optional(),
+  "closeDateSlipCount": zod.int().optional(),
+  "closeDateSlipDays": zod.int().optional(),
+  "stageDwellDays": zod.int().optional(),
+  "blockerNote": zod.string().nullish(),
+  "accountResponsivenessScore": zod.int().optional(),
+  "daysSinceCustomerReply": zod.int().nullish(),
+  "accountHasNda": zod.boolean().optional()
 })
 
 
@@ -1077,7 +1269,14 @@ export const UpdateDealBody = zod.object({
   "forecastCategory": zod.string().optional(),
   "amount": zod.number().optional(),
   "closingDate": zod.string().nullish(),
-  "reasonForLoss": zod.string().nullish()
+  "reasonForLoss": zod.string().nullish(),
+  "hardwareStatus": zod.string().optional(),
+  "hardwareNote": zod.string().nullish(),
+  "budgetConfirmed": zod.boolean().optional(),
+  "demoCompleted": zod.boolean().optional(),
+  "quoteReviewed": zod.boolean().optional(),
+  "poTimelineConfirmed": zod.boolean().optional(),
+  "blockerNote": zod.string().nullish()
 })
 
 export const UpdateDealResponse = zod.object({
@@ -1104,7 +1303,21 @@ export const UpdateDealResponse = zod.object({
   "staleness": zod.string(),
   "nextStep": zod.string().nullish(),
   "nextStepDue": zod.string().nullish(),
-  "nextStepOverdue": zod.boolean()
+  "nextStepOverdue": zod.boolean(),
+  "hardwareStatus": zod.string().optional(),
+  "hardwareNote": zod.string().nullish(),
+  "budgetConfirmed": zod.boolean().optional(),
+  "demoCompleted": zod.boolean().optional(),
+  "quoteReviewed": zod.boolean().optional(),
+  "poTimelineConfirmed": zod.boolean().optional(),
+  "commitGatesMet": zod.int().optional(),
+  "closeDateSlipCount": zod.int().optional(),
+  "closeDateSlipDays": zod.int().optional(),
+  "stageDwellDays": zod.int().optional(),
+  "blockerNote": zod.string().nullish(),
+  "accountResponsivenessScore": zod.int().optional(),
+  "daysSinceCustomerReply": zod.int().nullish(),
+  "accountHasNda": zod.boolean().optional()
 })
 
 

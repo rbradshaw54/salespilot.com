@@ -20,4 +20,8 @@ export interface AdminRollupSummary {
   staleAccountsCount: number;
   activeRepsCount: number;
   repSeatLimit: number;
+  verifiedCommitAmount?: number;
+  verifiedCommitCount?: number;
+  unverifiedCommitAmount?: number;
+  bestCaseBlockersCount?: number;
 }

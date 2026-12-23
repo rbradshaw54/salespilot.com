@@ -1,15 +1,26 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useGetAdminRollup, useListUsers, useCreateUser, useUpdateUser, useUpdateAccount,
-  getGetAdminRollupQueryKey, getListUsersQueryKey,
+  useGetAdminRollup,
+  useListUsers,
+  useCreateUser,
+  useUpdateUser,
+  useUpdateAccount,
+  useGetSystemSettings,
+  useUpdateSystemSettings,
+  useRunOvernightScout,
+  getGetAdminRollupQueryKey,
+  getListUsersQueryKey,
+  getGetSystemSettingsQueryKey,
+  getGetPublicStatsQueryKey,
+  getGetTodayBriefingQueryKey,
 } from "@workspace/api-client-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { BarChart3, Users2, Lock, UserPlus, Layers, Building2 } from "lucide-react";
+import { BarChart3, Users2, Lock, UserPlus, Layers, Building2, Globe2, Radar, CheckCircle2, ShieldAlert } from "lucide-react";
 import { PageHeader, Panel, Stat, ErrorBox, Skel, Pill, Dot, Btn, Modal, Field } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
-import { money, compactMoney, ago, toneFor, errMsg } from "@/lib/fmt";
+import { money, compactMoney, ago, dateTime, toneFor, errMsg } from "@/lib/fmt";
 
 export default function Admin() {
   const [rep, setRep] = useState("");
@@ -43,11 +54,38 @@ export default function Admin() {
         </div>
       )}
       {s && (
-        <div className="flex flex-wrap gap-2 text-xs">
-          <Pill tone="blue">{s.totalAccounts} accounts</Pill><Pill tone="blue">{s.enterpriseSharedAccounts} enterprise shared</Pill>
-          <Pill tone={s.overdueFollowupsCount ? "red" : "green"}>{s.overdueFollowupsCount} overdue follow-ups</Pill>
-          <Pill tone={s.staleAccountsCount ? "yellow" : "green"}>{s.staleAccountsCount} stale accounts</Pill>
-          <Pill tone="slate">{s.activeRepsCount} / {s.repSeatLimit} reps active</Pill>
+        <div className="space-y-2.5">
+          {/* X1: 3-Band Close Readiness Strip (Zero Weighted Pipeline Math) */}
+          <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-3" data-testid="panel-close-readiness">
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Verified Commit (4/4 gates + active buyer)</div>
+                <div className="es-num text-base font-extrabold text-emerald-700">{money(s.verifiedCommitAmount ?? 0)} <span className="text-xs font-normal text-slate-400">({s.verifiedCommitCount ?? 0} deals)</span></div>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Unverified Commit (missing gates / quiet buyer)</div>
+                <div className="es-num text-base font-extrabold text-amber-700">{money(s.unverifiedCommitAmount ?? 0)}</div>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <BarChart3 className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Best Case Upside</div>
+                <div className="es-num text-base font-extrabold text-blue-700">{money(s.bestCaseAmount)} <span className="text-xs font-normal text-slate-400">· {s.bestCaseBlockersCount ?? 0} named blockers</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 text-xs">
+            <Pill tone="blue">{s.totalAccounts} accounts</Pill><Pill tone="blue">{s.enterpriseSharedAccounts} enterprise shared</Pill>
+            <Pill tone={s.overdueFollowupsCount ? "red" : "green"}>{s.overdueFollowupsCount} overdue follow-ups</Pill>
+            <Pill tone={s.staleAccountsCount ? "yellow" : "green"}>{s.staleAccountsCount} stale accounts</Pill>
+            <Pill tone="slate">{s.activeRepsCount} / {s.repSeatLimit} reps active</Pill>
+          </div>
         </div>
       )}
 
@@ -135,7 +173,137 @@ export default function Admin() {
             </li>))}</ul>
         )}
       </Panel>
+      <AdminOperationsPanels />
       <AddRep open={addOpen} onOpenChange={setAddOpen} onDone={refresh} />
+    </div>
+  );
+}
+
+function AdminOperationsPanels() {
+  const settings = useGetSystemSettings({ query: { queryKey: getGetSystemSettingsQueryKey() } });
+  const upd = useUpdateSystemSettings();
+  const scout = useRunOvernightScout();
+  const qc = useQueryClient();
+  const { toast } = useToast();
+
+  const [devices, setDevices] = useState("");
+  const [label, setLabel] = useState("");
+  const [regions, setRegions] = useState("");
+  const [budget, setBudget] = useState("");
+  const [enabled, setEnabled] = useState(true);
+
+  useEffect(() => {
+    if (settings.data) {
+      setDevices(String(settings.data.globalDevicesDeployed));
+      setLabel(settings.data.globalDevicesLabel);
+      setRegions(settings.data.globalDevicesRegions);
+      setBudget(String(settings.data.dailySearchBudget));
+      setEnabled(settings.data.overnightScoutEnabled);
+    }
+  }, [settings.data]);
+
+  const saveTelemetry = (e: React.FormEvent) => {
+    e.preventDefault();
+    upd.mutate(
+      { data: { globalDevicesDeployed: Number(devices) || 0, globalDevicesLabel: label, globalDevicesRegions: regions } },
+      {
+        onSuccess: () => {
+          toast({ title: "Landing-page counter updated" });
+          qc.invalidateQueries({ queryKey: getGetSystemSettingsQueryKey() });
+          qc.invalidateQueries({ queryKey: getGetPublicStatsQueryKey() });
+        },
+        onError: (err) => toast({ title: "Not saved", description: errMsg(err), variant: "destructive" }),
+      },
+    );
+  };
+
+  const saveScoutSettings = (e: React.FormEvent) => {
+    e.preventDefault();
+    upd.mutate(
+      { data: { dailySearchBudget: Number(budget) || 40, overnightScoutEnabled: enabled } },
+      {
+        onSuccess: () => {
+          toast({ title: "Overnight scout settings saved" });
+          qc.invalidateQueries({ queryKey: getGetSystemSettingsQueryKey() });
+        },
+        onError: (err) => toast({ title: "Not saved", description: errMsg(err), variant: "destructive" }),
+      },
+    );
+  };
+
+  const runNow = () => {
+    scout.mutate(undefined, {
+      onSuccess: (res) => {
+        toast({ title: "Overnight scout finished", description: res.message });
+        qc.invalidateQueries({ queryKey: getGetSystemSettingsQueryKey() });
+        qc.invalidateQueries({ queryKey: getGetTodayBriefingQueryKey() });
+      },
+      onError: (err) => toast({ title: "Scout run failed", description: errMsg(err), variant: "destructive" }),
+    });
+  };
+
+  const used = settings.data?.searchesUsedToday ?? 0;
+  const cap = settings.data?.dailySearchBudget ?? 40;
+  const pct = Math.min(100, Math.round((used / Math.max(1, cap)) * 100));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      {/* G12: Global Devices Deployed Counter Settings */}
+      <Panel title="Landing Page · Global Devices Deployed (G12)" icon={<Globe2 className="h-4 w-4" />}>
+        <form className="space-y-3" onSubmit={saveTelemetry}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Total Xense devices deployed">
+              <input type="number" min="0" className="es-field es-num" value={devices} onChange={(e) => setDevices(e.target.value)} data-testid="input-global-devices" />
+            </Field>
+            <Field label="Regions displayed">
+              <input className="es-field" value={regions} onChange={(e) => setRegions(e.target.value)} data-testid="input-global-regions" />
+            </Field>
+          </div>
+          <Field label="Counter label">
+            <input className="es-field" value={label} onChange={(e) => setLabel(e.target.value)} data-testid="input-global-label" />
+          </Field>
+          <div className="flex justify-end">
+            <Btn type="submit" size="sm" disabled={upd.isPending} data-testid="button-save-devices">Save landing-page counter</Btn>
+          </div>
+        </form>
+      </Panel>
+
+      {/* W9: Overnight News Scout & Daily Budget Cap */}
+      <Panel
+        title="Overnight News Scout &amp; Daily Budget (W9)"
+        icon={<Radar className="h-4 w-4" />}
+        right={
+          <Btn size="sm" variant="soft" onClick={runNow} disabled={scout.isPending} data-testid="button-run-overnight-scout">
+            <Radar className="h-3.5 w-3.5" />{scout.isPending ? "Scanning…" : "Run scout now"}
+          </Btn>
+        }
+      >
+        <div className="mb-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+          <div className="flex items-center justify-between">
+            <span>Daily search budget used today</span>
+            <b className="es-num text-slate-800">{used} / {cap} searches</b>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200">
+            <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${pct}%` }} />
+          </div>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>Last run: <b>{settings.data?.lastRunAt ? dateTime(settings.data.lastRunAt) : "Not run yet"}</b></span>
+            <span>Uses only <code>accounts.search_query</code> (never note text)</span>
+          </div>
+        </div>
+        <form className="flex flex-wrap items-end gap-3" onSubmit={saveScoutSettings}>
+          <Field label="Daily search cap">
+            <input type="number" min="1" max="500" className="es-field es-num !w-28" value={budget} onChange={(e) => setBudget(e.target.value)} data-testid="input-daily-budget" />
+          </Field>
+          <label className="mb-2 flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
+            <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} data-testid="checkbox-overnight-enabled" />
+            Automated overnight schedule enabled
+          </label>
+          <div className="ml-auto">
+            <Btn type="submit" size="sm" variant="outline" disabled={upd.isPending} data-testid="button-save-scout-settings">Save schedule</Btn>
+          </div>
+        </form>
+      </Panel>
     </div>
   );
 }
