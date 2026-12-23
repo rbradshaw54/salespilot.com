@@ -18,7 +18,7 @@ import {
 } from "@workspace/api-client-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { BarChart3, Users2, Lock, UserPlus, Layers, Building2, Globe2, Radar, CheckCircle2, ShieldAlert } from "lucide-react";
-import { PageHeader, Panel, Stat, ErrorBox, Skel, Pill, Dot, Btn, Modal, Field } from "@/components/kit";
+import { PageHeader, Panel, Stat, ErrorBox, Skel, Pill, Dot, Btn, Modal, Field, PasswordInput } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
 import { money, compactMoney, ago, dateTime, toneFor, errMsg } from "@/lib/fmt";
 
@@ -320,7 +320,7 @@ function AddRep({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (
         onSuccess: () => { toast({ title: `${f.displayName} added` }); setF(blank); onOpenChange(false); onDone(); }, onError: (x) => toast({ title: "Not added", description: errMsg(x), variant: "destructive" }) }); }}>
         <Field label="Name"><input required className="es-field" value={f.displayName} onChange={s("displayName")} data-testid="input-rep-name" /></Field>
         <Field label="Email"><input required type="email" className="es-field" value={f.email} onChange={s("email")} data-testid="input-rep-email" /></Field>
-        <Field label="Temporary password"><input required type="password" className="es-field" value={f.password} onChange={s("password")} data-testid="input-rep-password" /></Field>
+        <Field label="Temporary password"><PasswordInput required value={f.password} onChange={s("password")} data-testid="input-rep-password" /></Field>
         <Field label="Title"><input className="es-field" value={f.title} onChange={s("title")} data-testid="input-rep-title" /></Field>
         <Field label="Territory"><input className="es-field" value={f.territory} onChange={s("territory")} data-testid="input-rep-territory" /></Field>
         <Field label="Phone"><input className="es-field" value={f.phone} onChange={s("phone")} data-testid="input-rep-phone" /></Field>

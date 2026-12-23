@@ -7,7 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import { ArrowRight, ShieldCheck, Radio, MessageSquareText, Newspaper, Shield, BarChart3, Globe2 } from "lucide-react";
 import { Mark } from "@/components/shell";
-import { Btn, Field, Skel, Pill } from "@/components/kit";
+import { Btn, Field, PasswordInput, Skel, Pill } from "@/components/kit";
 import { errMsg, initials } from "@/lib/fmt";
 
 export default function Login() {
@@ -104,7 +104,7 @@ export default function Login() {
           <p className="mt-1 text-sm text-slate-500">Use your work email.</p>
           <form className="mt-6 space-y-3" onSubmit={(e) => { e.preventDefault(); signIn(email, password); }}>
             <Field label="Email"><input type="email" required className="es-field" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" data-testid="input-email" /></Field>
-            <Field label="Password"><input type="password" required className="es-field" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" data-testid="input-password" /></Field>
+            <Field label="Password"><PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" data-testid="input-password" /></Field>
             {err && <div className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200" data-testid="status-login-error">{err}</div>}
             <Btn type="submit" className="h-10 w-full" disabled={login.isPending} data-testid="button-login">{login.isPending ? "Signing in…" : <>Sign in <ArrowRight className="h-4 w-4" /></>}</Btn>
           </form>
