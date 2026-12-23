@@ -28,3 +28,17 @@ mtime_ms = 1798006926547
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:c0ddeda6-81d4-4d28-b043-9d49fffbf75f/1e6bf766-a3ae-4f25-96d6-11c63d839a07/c1007bc2-8e6a-4cf5-b21a-48de0cdcb98b"
 storage_version_token = "1798006945461560"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "IZx-ZVu4Sd5mzfmSMUYKH"
+uri = "file://SETUP_GUIDE.pdf"
+type = "pdf"
+title = "SalesPilot Setup Guide (PDF)"
+description = "Three-page step-by-step guide for setting up, testing, publishing, and syncing SalesPilot."
+logical_id = "f75e8300-a1c9-4966-b349-4db413def5e6"
+content_hash = "sha256:342c5dcffce745a86034392c3f505f8fb645de7d8fa4e304ac730af92ebeffc7"
+size = 90823
+mtime_ms = 1798008740350
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:c0ddeda6-81d4-4d28-b043-9d49fffbf75f/f75e8300-a1c9-4966-b349-4db413def5e6/f5fa75b4-b04b-49c9-b3c9-7f1bab39e60a"
+storage_version_token = "1798008751085137"
+content_type = "application/pdf"
