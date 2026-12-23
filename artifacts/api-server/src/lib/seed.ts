@@ -33,45 +33,45 @@ export async function seedDevelopmentDatabase(): Promise<void> {
   const pw = hashPassword(DEV_DEFAULT_PASSWORD);
 
   // 1. Users: 1 Admin + 3 Sales Professionals (out of 10 allowed active seats)
-  const [randy, sarah, marcus, elena] = await db
+  const [adminUser, steve, randy, yoji] = await db
     .insert(usersTable)
     .values([
       {
         email: "admin@salespilot.com",
         passwordHash: pw,
-        displayName: "Randy Bradshaw",
+        displayName: "SalesPilot Admin",
         role: "admin",
-        title: "VP of Sales & Admin",
-        territory: "National / Executive",
+        title: "System Administrator",
+        territory: "Company-Wide",
         phone: "(415) 555-0101",
         active: true,
       },
       {
-        email: "sarah@salespilot.com",
+        email: "steve@salespilot.com",
         passwordHash: pw,
-        displayName: "Sarah Chen",
+        displayName: "Steve Urvik",
         role: "member",
-        title: "Enterprise Account Executive",
+        title: "Sales Team",
         territory: "West Coast & Venues",
         phone: "(415) 555-0142",
         active: true,
       },
       {
-        email: "marcus@salespilot.com",
+        email: "randy@salespilot.com",
         passwordHash: pw,
-        displayName: "Marcus Vance",
+        displayName: "Randy Bradshaw",
         role: "member",
-        title: "Senior Account Executive",
+        title: "Sales Team",
         territory: "East Coast & Neutral Host",
         phone: "(617) 555-0188",
         active: true,
       },
       {
-        email: "elena@salespilot.com",
+        email: "yoji@salespilot.com",
         passwordHash: pw,
-        displayName: "Elena Rostova",
+        displayName: "Yoji",
         role: "member",
-        title: "Account Executive",
+        title: "Sales Team",
         territory: "Carriers & Federal",
         phone: "(703) 555-0194",
         active: true,
@@ -116,7 +116,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         name: "Boldyn Networks",
         kind: "customer",
         marketSegment: "Neutral Host",
-        ownerId: sarah.id,
+        ownerId: steve.id,
         coOwnerId: null,
         isEnterpriseShared: false,
         aliases: ["Boldyn"],
@@ -131,7 +131,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         name: "Celona",
         kind: "customer",
         marketSegment: "Private 5G Partner",
-        ownerId: marcus.id,
+        ownerId: randy.id,
         coOwnerId: null,
         isEnterpriseShared: false,
         aliases: ["Celona Inc"],
@@ -146,8 +146,8 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         name: "Verizon Business",
         kind: "customer",
         marketSegment: "Carrier / Enterprise",
-        ownerId: elena.id,
-        coOwnerId: sarah.id,
+        ownerId: yoji.id,
+        coOwnerId: steve.id,
         isEnterpriseShared: true,
         aliases: ["Verizon", "VZW"],
         searchQuery: "Verizon Business private 5G indoor wireless DAS",
@@ -161,7 +161,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         name: "Insight Enterprises",
         kind: "customer",
         marketSegment: "Systems Integrator",
-        ownerId: sarah.id,
+        ownerId: steve.id,
         coOwnerId: null,
         isEnterpriseShared: false,
         aliases: ["Insight"],
@@ -176,7 +176,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         name: "T-Mobile for Business",
         kind: "customer",
         marketSegment: "Carrier",
-        ownerId: elena.id,
+        ownerId: yoji.id,
         coOwnerId: null,
         isEnterpriseShared: false,
         aliases: ["T-Mobile", "TMO"],
@@ -191,7 +191,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         name: "AT&T Enterprise Wireless",
         kind: "customer",
         marketSegment: "Carrier",
-        ownerId: marcus.id,
+        ownerId: randy.id,
         coOwnerId: null,
         isEnterpriseShared: false,
         aliases: ["AT&T", "ATT"],
@@ -207,7 +207,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         name: "Navy Federal Credit Union",
         kind: "prospect",
         marketSegment: "Enterprise Venue",
-        ownerId: elena.id,
+        ownerId: yoji.id,
         coOwnerId: null,
         isEnterpriseShared: false,
         aliases: ["Navy Federal"],
@@ -223,7 +223,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         name: "Hughes Network Systems",
         kind: "prospect",
         marketSegment: "Federal / Defense",
-        ownerId: elena.id,
+        ownerId: yoji.id,
         coOwnerId: null,
         isEnterpriseShared: false,
         aliases: ["Hughes"],
@@ -239,7 +239,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         name: "CTS (Communication Technology Services)",
         kind: "prospect",
         marketSegment: "Systems Integrator",
-        ownerId: marcus.id,
+        ownerId: randy.id,
         coOwnerId: null,
         isEnterpriseShared: false,
         aliases: ["CTS"],
@@ -306,7 +306,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
     .values([
       {
         accountId: boldyn.id,
-        ownerId: sarah.id,
+        ownerId: steve.id,
         name: "Dana Morales",
         title: "VP, Network Operations",
         email: "dana.morales@boldyn-demo.example",
@@ -318,7 +318,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       },
       {
         accountId: celona.id,
-        ownerId: marcus.id,
+        ownerId: randy.id,
         name: "Chris Patel",
         title: "Director of Partner Engineering",
         email: "chris.patel@celona-demo.example",
@@ -330,7 +330,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       },
       {
         accountId: verizon.id,
-        ownerId: elena.id,
+        ownerId: yoji.id,
         name: "Sam Holloway",
         title: "Principal Architect, Private Wireless",
         email: "sam.holloway@verizon-demo.example",
@@ -342,7 +342,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       },
       {
         accountId: insight.id,
-        ownerId: sarah.id,
+        ownerId: steve.id,
         name: "Priya Nair",
         title: "Practice Lead, Connected Infrastructure",
         email: "priya.nair@insight-demo.example",
@@ -352,7 +352,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       },
       {
         accountId: tmobile.id,
-        ownerId: elena.id,
+        ownerId: yoji.id,
         name: "Derek Kowalski",
         title: "Senior Manager, Federal 5G Programs",
         email: "derek.kowalski@tmobile-demo.example",
@@ -362,7 +362,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       },
       {
         accountId: att.id,
-        ownerId: marcus.id,
+        ownerId: randy.id,
         name: "Jordan Blake",
         title: "Director, Indoor Coverage Engineering",
         email: "jordan.blake@att-demo.example",
@@ -380,7 +380,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       {
         accountId: boldyn.id,
         contactId: dana.id,
-        ownerId: sarah.id,
+        ownerId: steve.id,
         name: "Airport Terminal 24/7 Xense Monitoring",
         description: "36 Xense sensors + Now! software annual subscription across 3 airport concourses.",
         stageId: stageByName["Negotiation"].id,
@@ -391,7 +391,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       {
         accountId: celona.id,
         contactId: chris.id,
-        ownerId: marcus.id,
+        ownerId: randy.id,
         name: "Partner Lab & Field Validation Kit",
         description: "12 Xense units for partner validation lab and joint customer site turn-up.",
         stageId: stageByName["Technical Eval / Demo"].id,
@@ -402,7 +402,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       {
         accountId: verizon.id,
         contactId: sam.id,
-        ownerId: elena.id,
+        ownerId: yoji.id,
         name: "Federal Campus 24-Building Acceptance Suite",
         description: "Enterprise co-owned deployment covering before/after indoor wireless verification.",
         stageId: stageByName["Proposal"].id,
@@ -413,7 +413,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       {
         accountId: insight.id,
         contactId: priya.id,
-        ownerId: sarah.id,
+        ownerId: steve.id,
         name: "Integrator Field Testing Starter Pack",
         description: "8 portable Xense kits for regional wireless commissioning teams.",
         stageId: stageByName["Qualified"].id,
@@ -424,7 +424,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       {
         accountId: tmobile.id,
         contactId: derek.id,
-        ownerId: elena.id,
+        ownerId: yoji.id,
         name: "West Coast Private 5G Monitoring Expansion",
         description: "Closed won Q4 expansion of 24 sensors for military base private 5G SLA monitoring.",
         stageId: stageByName["Closed Won"].id,
@@ -436,7 +436,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       {
         accountId: att.id,
         contactId: jordan.id,
-        ownerId: marcus.id,
+        ownerId: randy.id,
         name: "Open RAN Indoor Benchmark Pilot",
         description: "Regional indoor radio verification pilot.",
         stageId: stageByName["Discovery"].id,
@@ -448,7 +448,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       {
         accountId: boldyn.id,
         contactId: dana.id,
-        ownerId: sarah.id,
+        ownerId: steve.id,
         name: "Transit Tunnel Pilot (Phase 1)",
         description: "Initial 10-sensor tunnel verification order.",
         stageId: stageByName["Closed Won"].id,
@@ -460,7 +460,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       {
         accountId: verizon.id,
         contactId: sam.id,
-        ownerId: elena.id,
+        ownerId: yoji.id,
         name: "Northeast Stadium DAS Verification",
         description: "Closed won multi-venue monitoring license.",
         stageId: stageByName["Closed Won"].id,
@@ -472,7 +472,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       {
         accountId: celona.id,
         contactId: chris.id,
-        ownerId: marcus.id,
+        ownerId: randy.id,
         name: "Midwest Logistics Warehouse Trial",
         description: "Closed won 6-sensor warehouse monitoring deployment.",
         stageId: stageByName["Closed Won"].id,
@@ -484,7 +484,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       {
         accountId: insight.id,
         contactId: priya.id,
-        ownerId: sarah.id,
+        ownerId: steve.id,
         name: "Retail Chain Wi-Fi Audit",
         description: "Customer deferred project to next fiscal year.",
         stageId: stageByName["Closed Lost"].id,
@@ -503,7 +503,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       accountId: boldyn.id,
       dealId: dealBoldyn.id,
       contactId: dana.id,
-      authorId: sarah.id,
+      authorId: steve.id,
       rawText: "Dana at Boldyn wants to talk about 24/7 airport monitoring and asked how Xense compares to VIAVI. I said I would follow up today.",
       happenedOn: addDaysYmd(today, -3),
       nextStep: "Follow up on airport monitoring and VIAVI comparison",
@@ -514,7 +514,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       accountId: celona.id,
       dealId: dealCelona.id,
       contactId: chris.id,
-      authorId: marcus.id,
+      authorId: randy.id,
       rawText: "Chris at Celona wants to hear how we could partner on CBRS turn-up validation. Send product overview tomorrow.",
       happenedOn: addDaysYmd(today, -1),
       nextStep: "Send partner overview and schedule lab call",
@@ -525,10 +525,10 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       accountId: verizon.id,
       dealId: dealVerizon.id,
       contactId: sam.id,
-      authorId: elena.id,
+      authorId: yoji.id,
       rawText: "Talked to Sam at Verizon Business. The lab is finished and he wants a live Xense demo for the 24-building federal rollout.",
       happenedOn: addDaysYmd(today, -4),
-      nextStep: "Confirm demo dates with Sam and Sarah",
+      nextStep: "Confirm demo dates with Sam and Steve",
       nextStepDue: addDaysYmd(today, -1), // overdue!
       followupDone: false,
     },
@@ -536,7 +536,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       accountId: tmobile.id,
       dealId: dealTmobile.id,
       contactId: derek.id,
-      authorId: elena.id,
+      authorId: yoji.id,
       rawText: "Derek confirmed PO signed for the 24-sensor expansion. Kickoff call scheduled for next week.",
       happenedOn: addDaysYmd(today, -6),
       nextStep: "Send onboarding welcome pack",
@@ -650,10 +650,10 @@ export async function seedDevelopmentDatabase(): Promise<void> {
 
   // 8. NDAs & Shown Logs
   await db.insert(ndasTable).values([
-    { accountId: boldyn.id, signedOn: addDaysYmd(today, -120), expiresOn: addDaysYmd(today, 245), markedById: sarah.id },
-    { accountId: celona.id, signedOn: addDaysYmd(today, -60), expiresOn: addDaysYmd(today, 305), markedById: marcus.id },
-    { accountId: verizon.id, signedOn: addDaysYmd(today, -200), expiresOn: addDaysYmd(today, 165), markedById: elena.id },
-    { accountId: tmobile.id, signedOn: addDaysYmd(today, -90), expiresOn: addDaysYmd(today, 275), markedById: elena.id },
+    { accountId: boldyn.id, signedOn: addDaysYmd(today, -120), expiresOn: addDaysYmd(today, 245), markedById: steve.id },
+    { accountId: celona.id, signedOn: addDaysYmd(today, -60), expiresOn: addDaysYmd(today, 305), markedById: randy.id },
+    { accountId: verizon.id, signedOn: addDaysYmd(today, -200), expiresOn: addDaysYmd(today, 165), markedById: yoji.id },
+    { accountId: tmobile.id, signedOn: addDaysYmd(today, -90), expiresOn: addDaysYmd(today, 275), markedById: yoji.id },
   ]);
 
   await db.insert(shownLogsTable).values([
@@ -663,7 +663,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       what: "Live Now! dashboard + Xense sensor hardware walkthrough",
       attendees: "Dana Morales, Lead RF Engineer",
       ndaStatus: "NDA signed",
-      loggedById: sarah.id,
+      loggedById: steve.id,
     },
     {
       accountId: verizon.id,
@@ -671,7 +671,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
       what: "Multi-building CBRS + DAS automated acceptance report",
       attendees: "Sam Holloway, Federal Engineering Team",
       ndaStatus: "NDA signed",
-      loggedById: elena.id,
+      loggedById: yoji.id,
     },
   ]);
 
@@ -688,7 +688,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         ndaRequired: false,
         versionLabel: "v2.4",
         fileDate: addDaysYmd(today, -40),
-        approvedById: randy.id,
+        approvedById: adminUser.id,
         approvedAt: new Date(),
       },
       {
@@ -700,7 +700,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         ndaRequired: true,
         versionLabel: "v3.1",
         fileDate: addDaysYmd(today, -25),
-        approvedById: randy.id,
+        approvedById: adminUser.id,
         approvedAt: new Date(),
       },
       {
@@ -724,7 +724,7 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         ndaRequired: false,
         versionLabel: "v1.2",
         fileDate: addDaysYmd(today, -210), // > 6 months old -> triggers staleness warning!
-        approvedById: randy.id,
+        approvedById: adminUser.id,
         approvedAt: new Date(),
       },
       {
@@ -736,15 +736,15 @@ export async function seedDevelopmentDatabase(): Promise<void> {
         ndaRequired: false,
         versionLabel: "v2.0",
         fileDate: addDaysYmd(today, -30),
-        approvedById: randy.id,
+        approvedById: adminUser.id,
         approvedAt: new Date(),
       },
     ])
     .returning();
 
   await db.insert(documentSendsTable).values([
-    { documentId: docOverview.id, accountId: celona.id, contactId: chris.id, sentById: marcus.id },
-    { documentId: docDatasheet.id, accountId: boldyn.id, contactId: dana.id, sentById: sarah.id },
+    { documentId: docOverview.id, accountId: celona.id, contactId: chris.id, sentById: randy.id },
+    { documentId: docDatasheet.id, accountId: boldyn.id, contactId: dana.id, sentById: steve.id },
   ]);
 
   // 10. Shared Competitor Comparison Facts & Talking Points
