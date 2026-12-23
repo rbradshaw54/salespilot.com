@@ -41,7 +41,7 @@ SalesPilot (`salespilot.com`) is a fast, light-mode, internal B2B sales workspac
 | A1 | Dedicated Admin login and profile (`admin@salespilot.com`) with full cross-rep visibility | **Live in Dev** | Randy |
 | A2 | Individual Sales Professional login and profile portal (own accounts, contacts, deals, notes, follow-ups) | **Live in Dev** | Randy |
 | A3 | Enforce 1 Admin + up to 10 active Sales Professionals (11th active rep refused with clear message) | **Live in Dev** | Randy (U1) |
-| A4 | Admin can add reps, edit territories/titles, and turn reps on or off without deleting their historical notes | **Live in Dev** | Randy (U2, U3) |
+| A4 | Admin can view the user roster; add users; edit names, login emails, passwords, titles, territories, and phone numbers; and activate or deactivate accounts. Deactivation preserves sales history and user attribution; permanent deletion is not available. | **Live in Dev** | Randy (U2, U3) |
 | A5 | 1-rep-per-account ownership model with optional Enterprise Co-Owner flag for huge accounts | **Live in Dev** | Randy |
 | A6 | Admin Monthly Roll-Up Dashboard: won, new open, and lost sales per month, active accounts per month, deal stage breakdown, Forecast Category totals (Commit / Best Case / Pipeline), per-rep performance, and account staleness/NDA roll-up | **Live in Dev** | Randy |
 | A7 | Admin filter across all reps or drill down to a single rep's portfolio | **Live in Dev** | Randy |
